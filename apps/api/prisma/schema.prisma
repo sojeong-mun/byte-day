@@ -1,0 +1,362 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Level {
+  BEGINNER
+  ELEMENTARY
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum ContentStatus {
+  DRAFT
+  REVIEW
+  PUBLISHED
+  ARCHIVED
+}
+
+enum QuestionType {
+  OX
+  MULTIPLE_CHOICE
+  FILL_BLANK_CHOICE
+  MATCHING
+  ORDERING
+  CODE_OUTPUT
+}
+
+enum AttemptContext {
+  LESSON
+  REVIEW
+  PLACEMENT
+}
+
+enum ReviewStatus {
+  ACTIVE
+  PATCHED
+}
+
+enum AuthProvider {
+  GOOGLE
+}
+
+enum Platform {
+  ANDROID
+  IOS
+}
+
+// ───────── 사용자·인증 ─────────
+
+model User {
+  id                  String    @id @default(uuid()) @db.Uuid
+  email               String    @unique
+  displayName         String?   @map("display_name")
+  timezone            String    @default("Asia/Seoul")
+  // 사용자 타임존 기준 "HH:mm"
+  reminderTime        String?   @map("reminder_time") @db.VarChar(5)
+  // 동시에 여러 채널을 학습해도 오늘의 학습은 대표 채널 1개에서만 출제
+  primaryEnrollmentId String?   @unique @map("primary_enrollment_id") @db.Uuid
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
+  // 탈퇴 요청 시각. 유예 기간 후 배치로 실제 삭제
+  deletedAt           DateTime? @map("deleted_at")
+
+  primaryEnrollment Enrollment? @relation("PrimaryEnrollment", fields: [primaryEnrollmentId], references: [id], onDelete: SetNull)
+
+  authAccounts      AuthAccount[]
+  refreshTokens     RefreshToken[]
+  pushTokens        PushToken[]
+  enrollments       Enrollment[]
+  placementAttempts PlacementAttempt[]
+  lessonCompletions LessonCompletion[]
+  questionAttempts  QuestionAttempt[]
+  reviewItems       ReviewItem[]
+  dailyActivities   DailyActivity[]
+  stats             UserStats?
+
+  @@map("users")
+}
+
+model AuthAccount {
+  id             String       @id @default(uuid()) @db.Uuid
+  userId         String       @map("user_id") @db.Uuid
+  provider       AuthProvider
+  providerUserId String       @map("provider_user_id")
+  createdAt      DateTime     @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerUserId])
+  @@index([userId])
+  @@map("auth_accounts")
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+model PushToken {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  token     String   @unique
+  platform  Platform
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_tokens")
+}
+
+// ───────── 콘텐츠 ─────────
+
+model Category {
+  id        String  @id @default(uuid()) @db.Uuid
+  slug      String  @unique
+  name      String
+  color     String  @db.VarChar(7)
+  sortOrder Int     @default(0) @map("sort_order")
+  isActive  Boolean @default(true) @map("is_active")
+
+  tracks            Track[]
+  questions         Question[]
+  enrollments       Enrollment[]
+  placementAttempts PlacementAttempt[]
+
+  @@map("categories")
+}
+
+model Track {
+  id         String @id @default(uuid()) @db.Uuid
+  categoryId String @map("category_id") @db.Uuid
+  level      Level
+  title      String
+
+  category    Category     @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  units       Unit[]
+  enrollments Enrollment[]
+
+  @@unique([categoryId, level])
+  @@map("tracks")
+}
+
+model Unit {
+  id        String @id @default(uuid()) @db.Uuid
+  trackId   String @map("track_id") @db.Uuid
+  title     String
+  sortOrder Int    @map("sort_order")
+
+  track   Track    @relation(fields: [trackId], references: [id], onDelete: Restrict)
+  lessons Lesson[]
+
+  @@unique([trackId, sortOrder])
+  @@map("units")
+}
+
+model Lesson {
+  id          String        @id @default(uuid()) @db.Uuid
+  unitId      String        @map("unit_id") @db.Uuid
+  sortOrder   Int           @map("sort_order")
+  title       String
+  // markdown
+  explanation String
+  status      ContentStatus @default(DRAFT)
+  version     Int           @default(1)
+  reviewedAt  DateTime?     @map("reviewed_at")
+  // 시간이 지나면 바뀌는 지식(요금·버전 등)의 재검수 기한
+  expiresAt   DateTime?     @map("expires_at")
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+
+  unit               Unit               @relation(fields: [unitId], references: [id], onDelete: Restrict)
+  keywords           Keyword[]
+  questions          Question[]
+  completions        LessonCompletion[]
+  currentEnrollments Enrollment[]       @relation("CurrentLesson")
+
+  @@index([unitId, sortOrder])
+  @@index([status])
+  @@map("lessons")
+}
+
+model Keyword {
+  id         String @id @default(uuid()) @db.Uuid
+  lessonId   String @map("lesson_id") @db.Uuid
+  term       String
+  definition String
+  sortOrder  Int    @map("sort_order")
+
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@index([lessonId])
+  @@map("keywords")
+}
+
+model Question {
+  id          String       @id @default(uuid()) @db.Uuid
+  // 진단용 문제는 레슨 없이 채널에만 속함
+  lessonId    String?      @map("lesson_id") @db.Uuid
+  categoryId  String       @map("category_id") @db.Uuid
+  type        QuestionType
+  prompt      String
+  // 유형별 구조는 @byteday/shared questionSchema로 검증
+  payload     Json
+  answer      Json
+  explanation String?
+  difficulty  Int          @default(1) @db.SmallInt
+  isPlacement Boolean      @default(false) @map("is_placement")
+  // 진단 문제가 판별하는 레벨
+  level       Level?
+  sortOrder   Int          @default(0) @map("sort_order")
+
+  lesson      Lesson?           @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  category    Category          @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  attempts    QuestionAttempt[]
+  reviewItems ReviewItem[]
+
+  @@index([lessonId])
+  @@index([categoryId, isPlacement])
+  @@map("questions")
+}
+
+// ───────── 학습 기록 ─────────
+
+model Enrollment {
+  id                String   @id @default(uuid()) @db.Uuid
+  userId            String   @map("user_id") @db.Uuid
+  categoryId        String   @map("category_id") @db.Uuid
+  trackId           String   @map("track_id") @db.Uuid
+  selfReportedLevel Level    @map("self_reported_level")
+  placedLevel       Level    @map("placed_level")
+  // null이면 트랙 완주
+  currentLessonId   String?  @map("current_lesson_id") @db.Uuid
+  startedAt         DateTime @default(now()) @map("started_at")
+
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category      Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  track         Track    @relation(fields: [trackId], references: [id], onDelete: Restrict)
+  currentLesson Lesson?  @relation("CurrentLesson", fields: [currentLessonId], references: [id], onDelete: SetNull)
+  primaryOf     User?    @relation("PrimaryEnrollment")
+
+  @@unique([userId, categoryId])
+  @@map("enrollments")
+}
+
+model PlacementAttempt {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  categoryId  String   @map("category_id") @db.Uuid
+  answers     Json
+  score       Int
+  resultLevel Level    @map("result_level")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@index([userId, categoryId])
+  @@map("placement_attempts")
+}
+
+model LessonCompletion {
+  id            String   @id @default(uuid()) @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  lessonId      String   @map("lesson_id") @db.Uuid
+  lessonVersion Int      @map("lesson_version")
+  // 사용자 타임존 기준 날짜
+  localDate     DateTime @map("local_date") @db.Date
+  score         Int
+  completedAt   DateTime @default(now()) @map("completed_at")
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Restrict)
+
+  // 재시도로 같은 날 Byte가 중복 적립되는 것을 막는다
+  @@unique([userId, lessonId, localDate])
+  @@map("lesson_completions")
+}
+
+model QuestionAttempt {
+  id         String         @id @default(uuid()) @db.Uuid
+  userId     String         @map("user_id") @db.Uuid
+  questionId String         @map("question_id") @db.Uuid
+  context    AttemptContext
+  answer     Json
+  isCorrect  Boolean        @map("is_correct")
+  createdAt  DateTime       @default(now()) @map("created_at")
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([questionId])
+  @@map("question_attempts")
+}
+
+// 디버그 노트
+model ReviewItem {
+  id             String       @id @default(uuid()) @db.Uuid
+  userId         String       @map("user_id") @db.Uuid
+  questionId     String       @map("question_id") @db.Uuid
+  status         ReviewStatus @default(ACTIVE)
+  dueDate        DateTime     @map("due_date") @db.Date
+  intervalDays   Int          @default(0) @map("interval_days")
+  ease           Float        @default(2.5)
+  repetitions    Int          @default(0)
+  lapses         Int          @default(0)
+  lastReviewedAt DateTime?    @map("last_reviewed_at")
+  createdAt      DateTime     @default(now()) @map("created_at")
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, questionId])
+  @@index([userId, status, dueDate])
+  @@map("review_items")
+}
+
+// 업타임 계산의 원본. 레슨 1개 이상 완료한 날만 업타임으로 인정
+model DailyActivity {
+  userId      String   @map("user_id") @db.Uuid
+  localDate   DateTime @map("local_date") @db.Date
+  bytesEarned Int      @default(0) @map("bytes_earned")
+  lessonDone  Boolean  @default(false) @map("lesson_done")
+  reviewsDone Int      @default(0) @map("reviews_done")
+  usedBackup  Boolean  @default(false) @map("used_backup")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, localDate])
+  @@map("daily_activities")
+}
+
+// 홈 화면용 집계 캐시. 원본은 daily_activities
+model UserStats {
+  userId         String    @id @map("user_id") @db.Uuid
+  totalBytes     Int       @default(0) @map("total_bytes")
+  currentUptime  Int       @default(0) @map("current_uptime")
+  longestUptime  Int       @default(0) @map("longest_uptime")
+  lastActiveDate DateTime? @map("last_active_date") @db.Date
+  backupCount    Int       @default(0) @map("backup_count")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_stats")
+}

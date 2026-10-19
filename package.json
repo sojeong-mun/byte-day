@@ -1,0 +1,19 @@
+{
+  "name": "byteday",
+  "private": true,
+  "packageManager": "pnpm@10.3.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "typecheck": "turbo run typecheck",
+    "db:up": "docker compose up -d db",
+    "db:down": "docker compose down"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.9",
+    "typescript": "~5.9"
+  }
+}
