@@ -10,7 +10,8 @@
     "dev": "turbo run dev",
     "typecheck": "turbo run typecheck",
     "db:up": "docker compose up -d db",
-    "db:down": "docker compose down"
+    "db:down": "docker compose down",
+    "test": "turbo run test"
   },
   "devDependencies": {
     "turbo": "^2.11.9",
