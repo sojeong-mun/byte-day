@@ -72,6 +72,8 @@ export class LearningController {
   @Get('reviews')
   @ApiOperation({ summary: '디버그 노트 목록' })
   @ApiQuery({ name: 'status', enum: REVIEW_STATUSES, required: false })
+  @ApiQuery({ name: 'cursor', required: false, description: '이전 응답의 nextCursor' })
+  @ApiQuery({ name: 'limit', required: false, description: '1~50, 기본 20' })
   listReviews(@CurrentUser() user: AuthUser, @Query(new ZodValidationPipe(reviewListQuerySchema)) query: ReviewListQuery) {
     return this.reviews.list(user.id, query);
   }

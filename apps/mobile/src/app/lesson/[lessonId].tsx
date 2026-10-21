@@ -118,7 +118,7 @@ function LessonResult({ lesson, result }: { lesson: LessonView; result: LessonCo
       <Title>{result.bytesEarned > 0 ? '1 Byte 저장 완료' : '복습 완료'}</Title>
       <Body>{`${result.total}문제 중 ${result.score}문제를 맞혔어요.`}</Body>
       {result.tierUp && <Notice tone="success">{`축하해요! ${stats.tier} 달성 — 지식 용량이 늘었어요`}</Notice>}
-      {result.bytesEarned === 0 && <Caption>오늘 이미 완료한 레슨이라 Byte는 더 쌓이지 않아요.</Caption>}
+      {result.bytesEarned === 0 && <Caption>이미 완료한 레슨이라 Byte는 쌓이지 않아요. 업타임은 이어져요.</Caption>}
       <Card>
         <Body>{`업타임 ${stats.currentUptime}일 · 누적 ${stats.totalBytes} Byte`}</Body>
         {wrongCount > 0 && <Caption>{`틀린 ${wrongCount}문제는 내일 디버그 노트에서 다시 만나요.`}</Caption>}

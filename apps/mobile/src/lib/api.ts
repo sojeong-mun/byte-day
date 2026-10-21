@@ -9,7 +9,7 @@ import type {
   PlacementQuestions,
   PlacementResult,
   ReviewAnswerResult,
-  ReviewListItem,
+  ReviewListPage,
   ReviewStatus,
   SubmittedAnswer,
   TodayView,
@@ -43,7 +43,8 @@ export function createApi(client: ApiClient) {
     completeLesson: (lessonId: string, answers: SubmittedAnswer[]) =>
       request<LessonCompleteResult>(`/lessons/${assertId(lessonId)}/complete`, { method: 'POST', body: { answers } }),
     dueReviews: () => request<DueReviews>('/reviews/due'),
-    reviews: (status: ReviewStatus) => request<ReviewListItem[]>(`/reviews?status=${status}`),
+    reviews: (status: ReviewStatus, cursor?: string) =>
+      request<ReviewListPage>(`/reviews?status=${status}${cursor ? `&cursor=${assertId(cursor)}` : ''}`),
     answerReview: (reviewItemId: string, answer: unknown) =>
       request<ReviewAnswerResult>(`/reviews/${assertId(reviewItemId)}/answer`, { method: 'POST', body: { answer } }),
   };

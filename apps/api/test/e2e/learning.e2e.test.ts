@@ -101,7 +101,7 @@ describe('학습 코어 API', () => {
       devCategoryId = dev.id;
 
       const lessons = await prisma.lesson.findMany({
-        where: { unit: { track: { categoryId: devCategoryId, level: 'BEGINNER' } } },
+        where: { status: 'PUBLISHED', unit: { track: { categoryId: devCategoryId, level: 'BEGINNER' } } },
         orderBy: [{ unit: { sortOrder: 'asc' } }, { sortOrder: 'asc' }],
       });
       lessonIds = lessons.map((lesson) => lesson.id);
@@ -175,7 +175,7 @@ describe('학습 코어 API', () => {
     });
 
     it('기한 전인 복습은 제출할 수 없다', async () => {
-      const [item] = (await auth(api().get('/v1/reviews?status=ACTIVE')).expect(200)).body;
+      const [item] = (await auth(api().get('/v1/reviews?status=ACTIVE')).expect(200)).body.items;
       await auth(api().post(`/v1/reviews/${item.id}/answer`)).send({ answer: {} }).expect(409);
     });
 
@@ -193,10 +193,15 @@ describe('학습 코어 API', () => {
       const today = await auth(api().get('/v1/today')).expect(200);
       expect(today.body).toMatchObject({ lesson: { id: lessonIds[1] }, stats: { currentUptime: 1, uptimeAtRisk: true } });
 
+      const redo = await auth(api().post(`/v1/lessons/${lessonIds[0]}/complete`))
+        .send({ answers: await correctAnswersOf(firstLessonQuestionIds) })
+        .expect(200);
+      expect(redo.body).toMatchObject({ bytesEarned: 0, stats: { totalBytes: 1, currentUptime: 2 } });
+
       const lesson = await auth(api().get(`/v1/lessons/${lessonIds[1]}`)).expect(200);
       const answers = await correctAnswersOf(lesson.body.questions.map((q: { id: string }) => q.id));
       const res = await auth(api().post(`/v1/lessons/${lessonIds[1]}/complete`)).send({ answers }).expect(200);
-      expect(res.body.stats).toMatchObject({ totalBytes: 2, currentUptime: 2, longestUptime: 2 });
+      expect(res.body).toMatchObject({ bytesEarned: 1, stats: { totalBytes: 2, currentUptime: 2, longestUptime: 2 } });
     });
 
     it('복습 3회 연속 정답이면 패치 완료', async () => {
@@ -212,7 +217,7 @@ describe('학습 코어 API', () => {
       expect(third.body).toMatchObject({ patched: true, nextDueDate: null });
 
       const patched = await auth(api().get('/v1/reviews?status=PATCHED')).expect(200);
-      expect(patched.body).toHaveLength(1);
+      expect(patched.body).toMatchObject({ items: [{ id: item.id }], nextCursor: null });
     });
 
     it('학습을 거르면 업타임이 끊기고, 다시 1일부터 센다', async () => {
@@ -240,6 +245,29 @@ describe('학습 코어 API', () => {
       } finally {
         await prisma.user.delete({ where: { id: other.id } });
       }
+    });
+
+    it('디버그 노트 목록은 커서로 나눠 받고, 다른 사용자 항목은 섞이지 않는다', async () => {
+      const user = await prisma.user.findUniqueOrThrow({ where: { email } });
+      const questions = await prisma.question.findMany({ where: { lessonId: { in: lessonIds } }, take: 5 });
+      await prisma.reviewItem.createMany({
+        data: questions.map((q) => ({ userId: user.id, questionId: q.id, dueDate: new Date('2026-10-30T00:00:00Z') })),
+        skipDuplicates: true,
+      });
+      const total = await prisma.reviewItem.count({ where: { userId: user.id, status: 'ACTIVE' } });
+
+      const seen: string[] = [];
+      let cursor: string | null = null;
+      do {
+        const res: request.Response = await auth(api().get(`/v1/reviews?status=ACTIVE&limit=2${cursor ? `&cursor=${cursor}` : ''}`)).expect(200);
+        expect(res.body.items.length).toBeLessThanOrEqual(2);
+        seen.push(...res.body.items.map((item: { id: string }) => item.id));
+        cursor = res.body.nextCursor;
+      } while (cursor);
+      expect(new Set(seen).size).toBe(total);
+
+      await auth(api().get('/v1/reviews?limit=51')).expect(400);
+      await auth(api().get('/v1/reviews?cursor=not-uuid')).expect(400);
     });
 
     it('내 정보 수정', async () => {

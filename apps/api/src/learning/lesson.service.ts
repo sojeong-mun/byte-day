@@ -80,18 +80,20 @@ export class LessonService {
         });
       }
 
-      // 같은 레슨을 같은 날 다시 완료하면 Byte를 주지 않는다
-      const { count: bytesEarned } = await tx.lessonCompletion.createMany({
-        data: [{ userId, lessonId, lessonVersion: lesson.version, localDate: today, score, completedAt: now }],
-        skipDuplicates: true,
-      });
-
       await tx.userStats.upsert({ where: { userId }, update: {}, create: { userId } });
       await tx.$queryRaw`SELECT user_id FROM user_stats WHERE user_id = ${userId}::uuid FOR UPDATE`;
       const before = await tx.userStats.findUniqueOrThrow({ where: { userId } });
       let stats = before;
 
-      if (bytesEarned > 0) {
+      // Byte는 레슨을 처음 완료할 때만. 다시 완료해도 학습한 날로는 인정해 업타임은 이어진다
+      const completedBefore = await tx.lessonCompletion.findFirst({ where: { userId, lessonId }, select: { id: true } });
+      const { count: firstToday } = await tx.lessonCompletion.createMany({
+        data: [{ userId, lessonId, lessonVersion: lesson.version, localDate: today, score, completedAt: now }],
+        skipDuplicates: true,
+      });
+      const bytesEarned = firstToday > 0 && !completedBefore ? 1 : 0;
+
+      if (firstToday > 0) {
         await tx.dailyActivity.upsert({
           where: { userId_localDate: { userId, localDate: today } },
           update: { bytesEarned: { increment: bytesEarned }, lessonDone: true },

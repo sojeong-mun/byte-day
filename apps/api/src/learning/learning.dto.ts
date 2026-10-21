@@ -9,7 +9,11 @@ export type LessonCompleteDto = z.infer<typeof lessonCompleteSchema>;
 export const reviewAnswerSchema = z.object({ answer: z.unknown() });
 export type ReviewAnswerDto = z.infer<typeof reviewAnswerSchema>;
 
-export const reviewListQuerySchema = z.object({ status: z.enum(REVIEW_STATUSES).default('ACTIVE') });
+export const reviewListQuerySchema = z.object({
+  status: z.enum(REVIEW_STATUSES).default('ACTIVE'),
+  cursor: z.uuid().optional(),
+  limit: z.coerce.number().int().min(1).max(50).default(20),
+});
 export type ReviewListQuery = z.infer<typeof reviewListQuerySchema>;
 
 export const updateMeSchema = z

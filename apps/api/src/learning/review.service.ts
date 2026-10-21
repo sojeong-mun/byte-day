@@ -1,6 +1,6 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { DAILY_REVIEW_LIMIT, gradeAnswer, nextSrsState, QuestionContent } from '@byteday/shared';
-import type { DueReviews, ReviewAnswerResult, ReviewListItem } from '@byteday/shared';
+import type { DueReviews, ReviewAnswerResult, ReviewListPage } from '@byteday/shared';
 import { toJsonInput } from '../common/json';
 import { addDays, formatDate } from '../common/local-date';
 import { toPublicQuestion } from '../curriculum/curriculum.service';
@@ -33,22 +33,27 @@ export class ReviewService {
     };
   }
 
-  // TODO: 디버그 노트가 많아지면 커서 기반 페이지네이션으로 교체
-  async list(userId: string, query: ReviewListQuery): Promise<ReviewListItem[]> {
-    const items = await this.prisma.reviewItem.findMany({
+  async list(userId: string, query: ReviewListQuery): Promise<ReviewListPage> {
+    // 다른 사용자의 항목 ID를 커서로 넘겨도 where 조건에 걸려 결과에 섞이지 않는다
+    const rows = await this.prisma.reviewItem.findMany({
       where: { userId, status: query.status },
-      orderBy: { createdAt: 'desc' },
-      take: 100,
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: query.limit + 1,
+      ...(query.cursor && { cursor: { id: query.cursor }, skip: 1 }),
       include: { question: { select: { prompt: true, lesson: { select: { id: true, title: true } } } } },
     });
-    return items.map((item) => ({
-      id: item.id,
-      status: item.status,
-      dueDate: formatDate(item.dueDate),
-      lapses: item.lapses,
-      prompt: item.question.prompt,
-      lesson: item.question.lesson,
-    }));
+    const items = rows.slice(0, query.limit);
+    return {
+      nextCursor: rows.length > query.limit ? items[items.length - 1].id : null,
+      items: items.map((item) => ({
+        id: item.id,
+        status: item.status,
+        dueDate: formatDate(item.dueDate),
+        lapses: item.lapses,
+        prompt: item.question.prompt,
+        lesson: item.question.lesson,
+      })),
+    };
   }
 
   async answer(userId: string, reviewItemId: string, answer: unknown): Promise<ReviewAnswerResult> {

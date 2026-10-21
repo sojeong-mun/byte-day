@@ -116,6 +116,11 @@ export interface ReviewListItem {
   lesson: { id: string; title: string } | null;
 }
 
+export interface ReviewListPage {
+  items: ReviewListItem[];
+  nextCursor: string | null;
+}
+
 export interface ReviewAnswerResult {
   correct: boolean;
   patched: boolean;
