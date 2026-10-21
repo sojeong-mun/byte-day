@@ -20,5 +20,9 @@
   "devDependencies": {
     "turbo": "^2.11.9",
     "typescript": "~5.9"
+  },
+  "overrides": {
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
   }
 }

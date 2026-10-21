@@ -29,7 +29,7 @@ npx turbo run dev --filter=@byteday/api
 
 - API: `http://localhost:3000/v1/health`
 - API 문서(Swagger, 운영 환경 제외): `http://localhost:3000/docs`
-- 앱: `npm run android -w @byteday/mobile`
+- 앱: `cp apps/mobile/.env.example apps/mobile/.env.local` 후 `npm run android -w @byteday/mobile` (Expo Go, 에뮬레이터 접속 주소는 `.env.example` 주석 참고)
 
 ## 자주 쓰는 명령
 
@@ -39,7 +39,8 @@ npx turbo run dev --filter=@byteday/api
 | 명령 | 설명 |
 |---|---|
 | `npm run typecheck` | 전체 타입 검사 (테스트 코드 포함) |
-| `npm test` | 단위 테스트 (shared·api, DB 불필요) |
+| `npm test` | 단위 테스트 (shared·api·mobile, DB 불필요) |
+| `npm run lint -w @byteday/mobile` | 앱 lint (eslint-config-expo) |
 | `npm run test:e2e -w @byteday/api` | API 통합 테스트. 로컬 DB 서버에 `byteday_test` DB를 만들어 마이그레이션·시드 후 실행 (개발 DB는 건드리지 않음) |
 | `npm run build` | 전체 빌드 |
 | `npm run db:studio -w @byteday/api` | DB 데이터 확인(Prisma Studio) |
@@ -64,6 +65,19 @@ npx turbo run dev --filter=@byteday/api
 | `GET /reviews/due`, `GET /reviews`, `POST /reviews/:id/answer` | 오늘 복습(최대 5개), 디버그 노트 목록, 복습 제출 |
 | `GET·PATCH /me` | 내 정보·통계, 이름·타임존·알림 시각 수정 |
 
+## 보안 기준
+
+| 영역 | 적용 내용 |
+|---|---|
+| 인증 | 액세스 토큰 15분, 리프레시 토큰 교체·재사용 탐지, DB에는 해시만 저장 |
+| 개발용 로그인 | `AUTH_DEV_LOGIN_ENABLED=true`일 때만 열림. 운영 환경에서 켜면 서버 시작 차단. 앱은 개발 빌드에서만 화면 노출 |
+| 요청 제한 | IP당 분당 전체 120회·인증 API 10회(`@nestjs/throttler`, 메모리 저장소라 서버 1대 기준). 프록시 뒤에 배포하면 `trust proxy` 설정 필요 |
+| 응답 | `helmet` 보안 헤더, 5xx 내부 정보 미노출, 답안 최대 50개 |
+| 앱 토큰 저장 | `expo-secure-store`(Android Keystore 암호화)에만 저장. AsyncStorage·로그 기록 금지 |
+| 앱 통신 | 운영 빌드는 https만 허용, http는 개발 중 로컬·사설망 주소만. 요청 15초 제한 |
+| 앱 화면 | 딥링크 ID는 UUID만 통과, 레슨 설명은 링크·HTML을 해석하지 않는 자체 마크다운 렌더러, 로그아웃·세션 만료 시 캐시 삭제, Android 백업 끔 |
+| 환경 변수 | `EXPO_PUBLIC_` 값은 앱에 평문 포함되므로 비밀 값 금지. 운영 비밀 값은 저장소에 커밋하지 않음 |
+
 ## 설계 결정
 
 - 여러 채널(분야)을 동시에 학습할 수 있지만, 오늘의 학습은 대표 채널(`users.primary_enrollment_id`) 1개에서만 출제
@@ -76,4 +90,5 @@ npx turbo run dev --filter=@byteday/api
 - 모든 날짜 계산은 서버 시간이 아니라 `users.timezone` 기준 `local_date`
 - 문제 유형별 보기·정답은 `questions.payload`/`answer`(jsonb)에 저장하고 `@byteday/shared`의 `questionSchema`로 검증
 - 테스트 러너는 vitest. NestJS DI용 데코레이터 메타데이터는 Vite 내장 oxc 변환으로 출력 (swc는 Windows 샌드박스에서 네이티브 바인딩 캐시 권한 오류로 미사용)
+- 루트 `overrides`로 React를 19.3.0 하나로 고정. Prisma Studio가 끌어오는 19.3.1과 앱의 19.3.0이 함께 설치되면 런타임에 React가 2개 로드됨
 - Prisma CLI와 `@prisma/client`는 같은 버전(7.10.1)으로 맞춘다. npm `latest` 태그가 8.0 RC를 가리키고 있어 버전 없이 설치하면 불일치가 생김
