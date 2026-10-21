@@ -1,4 +1,5 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
+import type { TokenPair } from '@byteday/shared';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { createHash, randomBytes } from 'node:crypto';
@@ -7,12 +8,6 @@ import { addDays } from '../common/local-date';
 import { Env } from '../config/env';
 import { PrismaService } from '../prisma/prisma.service';
 import { DevLoginDto } from './auth.dto';
-
-export interface TokenPair {
-  accessToken: string;
-  refreshToken: string;
-  expiresIn: number;
-}
 
 const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
 

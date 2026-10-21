@@ -1,11 +1,12 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import type { EnrollmentView } from '@byteday/shared';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class EnrollmentService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async list(userId: string) {
+  async list(userId: string): Promise<EnrollmentView[]> {
     const [user, enrollments] = await Promise.all([
       this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { primaryEnrollmentId: true } }),
       this.prisma.enrollment.findMany({
@@ -25,7 +26,7 @@ export class EnrollmentService {
       selfReportedLevel: enrollment.selfReportedLevel,
       placedLevel: enrollment.placedLevel,
       isPrimary: enrollment.id === user.primaryEnrollmentId,
-      startedAt: enrollment.startedAt,
+      startedAt: enrollment.startedAt.toISOString(),
     }));
   }
 

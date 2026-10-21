@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { DAILY_REVIEW_LIMIT } from '@byteday/shared';
+import type { MeView, TodayView } from '@byteday/shared';
 import { formatDate } from '../common/local-date';
 import { CurriculumService } from '../curriculum/curriculum.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -15,7 +16,7 @@ export class MeService {
     private readonly userContext: UserContextService,
   ) {}
 
-  async me(userId: string) {
+  async me(userId: string): Promise<MeView> {
     const { today } = await this.userContext.today(userId);
     const [user, stats, activity, activeReviewCount] = await Promise.all([
       this.prisma.user.findUniqueOrThrow({
@@ -29,12 +30,12 @@ export class MeService {
     return { ...user, stats: buildStatsView(stats, today, activity?.lessonDone ?? false), activeReviewCount };
   }
 
-  async update(userId: string, dto: UpdateMeDto) {
+  async update(userId: string, dto: UpdateMeDto): Promise<MeView> {
     await this.prisma.user.update({ where: { id: userId }, data: dto });
     return this.me(userId);
   }
 
-  async today(userId: string) {
+  async today(userId: string): Promise<TodayView> {
     const { today } = await this.userContext.today(userId);
     const [user, stats, activity, dueReviewCount] = await Promise.all([
       this.prisma.user.findUniqueOrThrow({

@@ -1,19 +1,13 @@
 import { Injectable } from '@nestjs/common';
+import type { PublicQuestion } from '@byteday/shared';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 
 type Db = PrismaService | Prisma.TransactionClient;
 
-export interface PublicQuestion {
-  id: string;
-  type: string;
-  prompt: string;
-  payload: unknown;
-}
-
 // 정답·해설은 채점 후에만 내려보낸다
 export function toPublicQuestion(question: { id: string; type: string; prompt: string; payload: unknown }): PublicQuestion {
-  return { id: question.id, type: question.type, prompt: question.prompt, payload: question.payload };
+  return { id: question.id, type: question.type, prompt: question.prompt, payload: question.payload } as PublicQuestion;
 }
 
 @Injectable()

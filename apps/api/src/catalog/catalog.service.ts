@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { Level } from '@byteday/shared';
+import type { CategoryView, Level, PlacementQuestions, PlacementResult } from '@byteday/shared';
 import { gradeAll } from '../common/answers';
 import { toJsonInput } from '../common/json';
 import { Prisma } from '../generated/prisma/client';
@@ -15,7 +15,7 @@ export class CatalogService {
     private readonly curriculum: CurriculumService,
   ) {}
 
-  async listCategories() {
+  async listCategories(): Promise<CategoryView[]> {
     const categories = await this.prisma.category.findMany({
       where: { isActive: true },
       orderBy: { sortOrder: 'asc' },
@@ -40,13 +40,13 @@ export class CatalogService {
     }));
   }
 
-  async getPlacementQuestions(categoryId: string) {
+  async getPlacementQuestions(categoryId: string): Promise<PlacementQuestions> {
     await this.findActiveCategory(categoryId);
     const questions = await this.placementQuestionsOf(categoryId);
     return { questions: questions.map(toPublicQuestion) };
   }
 
-  async submitPlacement(userId: string, categoryId: string, dto: PlacementSubmitDto) {
+  async submitPlacement(userId: string, categoryId: string, dto: PlacementSubmitDto): Promise<PlacementResult> {
     await this.findActiveCategory(categoryId);
     const questions = await this.placementQuestionsOf(categoryId);
     const graded = gradeAll(questions, dto.answers);

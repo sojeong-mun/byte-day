@@ -1,5 +1,6 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { DAILY_REVIEW_LIMIT, gradeAnswer, nextSrsState, QuestionContent } from '@byteday/shared';
+import type { DueReviews, ReviewAnswerResult, ReviewListItem } from '@byteday/shared';
 import { toJsonInput } from '../common/json';
 import { addDays, formatDate } from '../common/local-date';
 import { toPublicQuestion } from '../curriculum/curriculum.service';
@@ -14,7 +15,7 @@ export class ReviewService {
     private readonly userContext: UserContextService,
   ) {}
 
-  async due(userId: string) {
+  async due(userId: string): Promise<DueReviews> {
     const { today } = await this.userContext.today(userId);
     const where = { userId, status: 'ACTIVE' as const, dueDate: { lte: today } };
     const [items, dueCount] = await Promise.all([
@@ -33,7 +34,7 @@ export class ReviewService {
   }
 
   // TODO: 디버그 노트가 많아지면 커서 기반 페이지네이션으로 교체
-  async list(userId: string, query: ReviewListQuery) {
+  async list(userId: string, query: ReviewListQuery): Promise<ReviewListItem[]> {
     const items = await this.prisma.reviewItem.findMany({
       where: { userId, status: query.status },
       orderBy: { createdAt: 'desc' },
@@ -50,7 +51,7 @@ export class ReviewService {
     }));
   }
 
-  async answer(userId: string, reviewItemId: string, answer: unknown) {
+  async answer(userId: string, reviewItemId: string, answer: unknown): Promise<ReviewAnswerResult> {
     const { now, today } = await this.userContext.today(userId);
     const item = await this.prisma.reviewItem.findFirst({
       where: { id: reviewItemId, userId },

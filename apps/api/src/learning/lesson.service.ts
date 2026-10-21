@@ -1,5 +1,6 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { getByteTier, INITIAL_SRS_STATE, nextSrsState } from '@byteday/shared';
+import type { LessonCompleteResult, LessonView } from '@byteday/shared';
 import { gradeAll } from '../common/answers';
 import { toJsonInput } from '../common/json';
 import { addDays } from '../common/local-date';
@@ -17,7 +18,7 @@ export class LessonService {
     private readonly userContext: UserContextService,
   ) {}
 
-  async getLesson(lessonId: string) {
+  async getLesson(lessonId: string): Promise<LessonView> {
     const lesson = await this.prisma.lesson.findFirst({
       where: { id: lessonId, status: 'PUBLISHED' },
       include: {
@@ -40,7 +41,7 @@ export class LessonService {
     };
   }
 
-  async complete(userId: string, lessonId: string, dto: LessonCompleteDto) {
+  async complete(userId: string, lessonId: string, dto: LessonCompleteDto): Promise<LessonCompleteResult> {
     const { now, today } = await this.userContext.today(userId);
     const lesson = await this.prisma.lesson.findFirst({
       where: { id: lessonId, status: 'PUBLISHED' },

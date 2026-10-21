@@ -1,4 +1,5 @@
 import { BYTE_TIERS, getByteTier } from '@byteday/shared';
+import type { StatsView } from '@byteday/shared';
 import { diffDays } from '../common/local-date';
 
 export interface UptimeState {
@@ -26,7 +27,7 @@ export function effectiveUptime(state: UptimeState, today: Date): number {
   return diffDays(today, state.lastActiveDate) <= 1 ? state.currentUptime : 0;
 }
 
-export function buildStatsView(state: UptimeState & { totalBytes: number }, today: Date, lessonDoneToday: boolean) {
+export function buildStatsView(state: UptimeState & { totalBytes: number }, today: Date, lessonDoneToday: boolean): StatsView {
   const currentUptime = effectiveUptime(state, today);
   const tier = getByteTier(state.totalBytes);
   const nextTier = BYTE_TIERS.find(({ minBytes }) => minBytes > state.totalBytes) ?? null;
