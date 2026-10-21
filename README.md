@@ -12,37 +12,40 @@
 
 ## 요구 사항
 
-- Node.js 22 이상, pnpm 10
+- Node.js 22 이상 (npm 10, Node에 포함)
 - Docker Desktop (로컬 PostgreSQL)
 
 ## 시작하기
 
 ```bash
-pnpm install
+npm install
 cp apps/api/.env.example apps/api/.env   # JWT_SECRET에 32자 이상 임의 문자열 입력
-pnpm db:up
-pnpm --filter @byteday/api db:migrate
-pnpm --filter @byteday/shared build
-pnpm --filter @byteday/api db:seed
-pnpm --filter @byteday/api dev
+npm run db:up
+npm run db:migrate -w @byteday/api
+npm run build -w @byteday/shared
+npm run db:seed -w @byteday/api
+npx turbo run dev --filter=@byteday/api
 ```
 
 - API: `http://localhost:3000/v1/health`
 - API 문서(Swagger, 운영 환경 제외): `http://localhost:3000/docs`
-- 앱: `pnpm --filter @byteday/mobile android`
+- 앱: `npm run android -w @byteday/mobile`
 
 ## 자주 쓰는 명령
 
+- 패키지는 npm workspaces로 관리. 특정 패키지에 의존성 추가는 `npm install <패키지> -w @byteday/api`, 앱은 `npx expo install <패키지>`(apps/mobile에서)
+- API의 `build`·`dev`·`typecheck`는 Prisma 클라이언트 생성(`prisma:generate`)을 turbo 의존 태스크로 먼저 실행한다. 패키지 스크립트를 직접 실행할 때는 `npm run prisma:generate -w @byteday/api`를 먼저 실행
+
 | 명령 | 설명 |
 |---|---|
-| `pnpm typecheck` | 전체 타입 검사 (테스트 코드 포함) |
-| `pnpm test` | 단위 테스트 (shared·api, DB 불필요) |
-| `pnpm --filter @byteday/api test:e2e` | API 통합 테스트. 로컬 DB 서버에 `byteday_test` DB를 만들어 마이그레이션·시드 후 실행 (개발 DB는 건드리지 않음) |
-| `pnpm build` | 전체 빌드 |
-| `pnpm --filter @byteday/api db:studio` | DB 데이터 확인(Prisma Studio) |
-| `pnpm --filter @byteday/api db:seed` | 개발용 시드 (채널·트랙·샘플 레슨·진단 문제). 다시 실행해도 결과 동일, 운영 환경에서는 실행 차단 |
-| `pnpm --filter @byteday/api db:verify` | DB 제약·관계 점검 (테스트 데이터는 끝나고 삭제) |
-| `pnpm db:down` | 로컬 DB 중지 |
+| `npm run typecheck` | 전체 타입 검사 (테스트 코드 포함) |
+| `npm test` | 단위 테스트 (shared·api, DB 불필요) |
+| `npm run test:e2e -w @byteday/api` | API 통합 테스트. 로컬 DB 서버에 `byteday_test` DB를 만들어 마이그레이션·시드 후 실행 (개발 DB는 건드리지 않음) |
+| `npm run build` | 전체 빌드 |
+| `npm run db:studio -w @byteday/api` | DB 데이터 확인(Prisma Studio) |
+| `npm run db:seed -w @byteday/api` | 개발용 시드 (채널·트랙·샘플 레슨·진단 문제). 다시 실행해도 결과 동일, 운영 환경에서는 실행 차단 |
+| `npm run db:verify -w @byteday/api` | DB 제약·관계 점검 (테스트 데이터는 끝나고 삭제) |
+| `npm run db:down` | 로컬 DB 중지 |
 
 ## API
 

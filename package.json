@@ -1,7 +1,11 @@
 {
   "name": "byteday",
   "private": true,
-  "packageManager": "pnpm@10.3.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "packageManager": "npm@10.9.9",
   "engines": {
     "node": ">=22"
   },

@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@byteday/shared": "workspace:*",
+    "@byteday/shared": "*",
     "expo": "~58.0.14",
     "expo-status-bar": "~58.0.3",
     "react": "19.3.0",
