@@ -1,0 +1,49 @@
+channels:
+  - slug: dev
+    name: 개발
+    color: "#4F5BFF"
+    tracks:
+      BEGINNER: 개발 입문
+      ELEMENTARY: 개발 초급
+      INTERMEDIATE: 개발 중급
+      ADVANCED: 개발 고급
+  - slug: data
+    name: 데이터
+    color: "#F97316"
+    tracks:
+      BEGINNER: 데이터 입문
+      ELEMENTARY: 데이터 초급
+      INTERMEDIATE: 데이터 중급
+      ADVANCED: 데이터 고급
+  - slug: ai
+    name: AI
+    color: "#8B5CF6"
+    tracks:
+      BEGINNER: AI 입문
+      ELEMENTARY: AI 초급
+      INTERMEDIATE: AI 중급
+      ADVANCED: AI 고급
+  - slug: security
+    name: 보안
+    color: "#EF4444"
+    tracks:
+      BEGINNER: 보안 입문
+      ELEMENTARY: 보안 초급
+      INTERMEDIATE: 보안 중급
+      ADVANCED: 보안 고급
+  - slug: infra
+    name: 인프라
+    color: "#0EA5E9"
+    tracks:
+      BEGINNER: 인프라 입문
+      ELEMENTARY: 인프라 초급
+      INTERMEDIATE: 인프라 중급
+      ADVANCED: 인프라 고급
+  - slug: cloud
+    name: 클라우드
+    color: "#06B6D4"
+    tracks:
+      BEGINNER: 클라우드 입문
+      ELEMENTARY: 클라우드 초급
+      INTERMEDIATE: 클라우드 중급
+      ADVANCED: 클라우드 고급

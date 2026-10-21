@@ -1,0 +1,54 @@
+slug: variables-and-types
+title: 변수와 자료형
+status: PUBLISHED
+source: llm
+review:
+  reviewedBy: 테스트 픽스처
+  reviewedAt: 2026-10-21
+explanation: |-
+  **변수**는 값을 담아 두는 이름 붙은 상자예요. 상자에 담기는 값의 종류를 **자료형**이라고 해요.
+
+  JavaScript의 대표 자료형
+  - 문자열: `'hello'`
+  - 숫자: `42`
+  - 불리언: `true` / `false`
+
+  `const`로 선언한 변수에는 다른 값을 다시 할당할 수 없고, `let`은 다시 할당할 수 있어요.
+keywords:
+  - term: 변수
+    definition: 값을 저장하고 이름으로 꺼내 쓰는 공간
+  - term: 자료형
+    definition: 값의 종류. 문자열, 숫자, 불리언 등
+  - term: const
+    definition: 재할당할 수 없는 변수를 선언하는 JavaScript 키워드
+  - term: let
+    definition: 재할당할 수 있는 변수를 선언하는 JavaScript 키워드
+questions:
+  - key: q1
+    type: CODE_OUTPUT
+    prompt: 아래 코드의 출력 결과는?
+    payload:
+      language: javascript
+      code: |-
+        const a = '1';
+        const b = 2;
+        console.log(a + b);
+      choices:
+        - id: a
+          text: "3"
+        - id: b
+          text: "12"
+        - id: c
+          text: NaN
+        - id: d
+          text: 에러 발생
+    answer:
+      choiceId: b
+    explanation: 문자열과 숫자를 +로 더하면 숫자가 문자열로 바뀌어 이어 붙여져요. 결과는 '12'예요.
+  - key: q2
+    type: OX
+    prompt: JavaScript에서 const로 선언한 변수에는 다른 값을 다시 할당할 수 없다.
+    payload: {}
+    answer:
+      value: true
+    explanation: const 변수에 재할당하면 TypeError가 발생해요. 단, 객체 내부 속성은 바꿀 수 있어요.

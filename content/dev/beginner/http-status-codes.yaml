@@ -1,0 +1,84 @@
+slug: http-status-codes
+title: HTTP와 상태 코드
+status: REVIEW
+source: llm
+generatedBy: claude (초기 시드)
+explanation: |-
+  **HTTP**는 클라이언트와 서버가 웹에서 주고받는 메시지의 규칙이에요.
+
+  요청에는 무엇을 할지 나타내는 **메서드**가 있어요. 조회는 `GET`, 생성은 주로 `POST`를 써요.
+
+  응답에는 결과를 숫자로 알려주는 **상태 코드**가 붙어요.
+  - `200 OK`: 성공
+  - `404 Not Found`: 요청한 리소스를 찾을 수 없음
+  - `500 Internal Server Error`: 서버 내부에서 오류가 남
+keywords:
+  - term: HTTP
+    definition: 웹에서 클라이언트와 서버가 메시지를 주고받는 규칙(프로토콜)
+  - term: HTTP 메서드
+    definition: 요청의 목적을 나타내는 동사. GET(조회), POST(생성) 등
+  - term: 상태 코드
+    definition: 응답 결과를 나타내는 세 자리 숫자
+  - term: 404 Not Found
+    definition: 요청한 리소스를 서버에서 찾을 수 없다는 뜻
+questions:
+  - key: q1
+    type: MATCHING
+    prompt: 상태 코드와 의미를 연결해 주세요.
+    payload:
+      left:
+        - id: s200
+          text: "200"
+        - id: s404
+          text: "404"
+        - id: s500
+          text: "500"
+      right:
+        - id: ok
+          text: 성공
+        - id: notfound
+          text: 리소스를 찾을 수 없음
+        - id: server
+          text: 서버 내부 오류
+    answer:
+      pairs:
+        s200: ok
+        s404: notfound
+        s500: server
+    explanation: 2xx는 성공, 4xx는 클라이언트 쪽 문제, 5xx는 서버 쪽 문제를 뜻해요.
+  - key: q2
+    type: MULTIPLE_CHOICE
+    prompt: 데이터를 조회할 때 주로 쓰는 HTTP 메서드는?
+    payload:
+      choices:
+        - id: a
+          text: POST
+        - id: b
+          text: GET
+        - id: c
+          text: DELETE
+        - id: d
+          text: PUT
+    answer:
+      choiceId: b
+    explanation: GET은 서버의 데이터를 바꾸지 않고 가져올 때 써요.
+  - key: q3
+    type: ORDERING
+    prompt: 브라우저 주소창에 주소를 입력한 뒤 일어나는 일을 순서대로 놓아 주세요.
+    payload:
+      items:
+        - id: render
+          text: 응답을 받아 화면을 그린다
+        - id: dns
+          text: DNS로 도메인의 IP 주소를 찾는다
+        - id: request
+          text: HTTP 요청을 보낸다
+        - id: connect
+          text: 서버와 연결을 맺는다
+    answer:
+      order:
+        - dns
+        - connect
+        - request
+        - render
+    explanation: 주소 찾기(DNS) → 연결 → 요청 → 응답 처리 순서예요. 실제로는 캐시 등으로 일부 단계가 생략될 수 있어요.

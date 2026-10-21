@@ -115,7 +115,7 @@ export class CatalogService {
 
   private placementQuestionsOf(categoryId: string) {
     return this.prisma.question.findMany({
-      where: { categoryId, isPlacement: true },
+      where: { categoryId, isPlacement: true, archivedAt: null },
       orderBy: [{ level: 'asc' }, { sortOrder: 'asc' }],
     });
   }

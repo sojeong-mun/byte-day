@@ -1,0 +1,10 @@
+units:
+  - slug: how-the-web-works
+    title: 웹은 어떻게 동작할까
+    lessons:
+      - client-server
+      - http-status-codes
+  - slug: programming-basics
+    title: 프로그래밍 첫걸음
+    lessons:
+      - variables-and-types

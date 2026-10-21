@@ -1,107 +1,31 @@
 import 'dotenv/config';
-import { LEVELS, questionSchema } from '@byteday/shared';
 import { PrismaPg } from '@prisma/adapter-pg';
+import { resolve } from 'node:path';
+import { importContent } from '../src/content/import-content';
+import { loadContent } from '../src/content/load-content';
 import { PrismaClient } from '../src/generated/prisma/client';
-import { categories, SeedQuestion } from './seed-data';
 
-// 레슨·문제를 지우고 다시 만들기 때문에 연결된 풀이 기록도 함께 삭제된다. 운영 DB에서는 실행 금지
+// 개발 DB용. 검수 대기(REVIEW) 콘텐츠도 공개 상태로 넣어 앱에서 미리 볼 수 있게 한다
 if (process.env.NODE_ENV === 'production') {
-  throw new Error('운영 환경에서는 시드를 실행할 수 없어요.');
+  throw new Error('운영 환경에서는 시드를 실행할 수 없어요. npm run content:import를 사용해 주세요.');
 }
 
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
-
-function toQuestionData(question: SeedQuestion, sortOrder: number) {
-  const { type, payload, answer } = questionSchema.parse(question);
-  return {
-    type,
-    prompt: question.prompt,
-    payload,
-    answer,
-    explanation: question.explanation,
-    sortOrder,
-  };
-}
+const root = resolve(process.cwd(), process.env.CONTENT_DIR ?? '../../content');
 
 async function main() {
-  for (const [categoryIndex, seed] of categories.entries()) {
-    const category = await prisma.category.upsert({
-      where: { slug: seed.slug },
-      update: { name: seed.name, color: seed.color, sortOrder: categoryIndex },
-      create: { slug: seed.slug, name: seed.name, color: seed.color, sortOrder: categoryIndex },
-    });
-
-    for (const level of LEVELS) {
-      const track = await prisma.track.upsert({
-        where: { categoryId_level: { categoryId: category.id, level } },
-        update: { title: seed.tracks[level] },
-        create: { categoryId: category.id, level, title: seed.tracks[level] },
-      });
-
-      for (const [unitIndex, unitSeed] of (seed.units?.[level] ?? []).entries()) {
-        const unit = await prisma.unit.upsert({
-          where: { trackId_sortOrder: { trackId: track.id, sortOrder: unitIndex } },
-          update: { title: unitSeed.title },
-          create: { trackId: track.id, title: unitSeed.title, sortOrder: unitIndex },
-        });
-
-        for (const [lessonIndex, lessonSeed] of unitSeed.lessons.entries()) {
-          const lessonData = {
-            title: lessonSeed.title,
-            explanation: lessonSeed.explanation,
-            status: 'PUBLISHED' as const,
-            reviewedAt: new Date(),
-          };
-          const existing = await prisma.lesson.findFirst({ where: { unitId: unit.id, sortOrder: lessonIndex } });
-          const lesson = existing
-            ? await prisma.lesson.update({ where: { id: existing.id }, data: lessonData })
-            : await prisma.lesson.create({ data: { ...lessonData, unitId: unit.id, sortOrder: lessonIndex } });
-
-          await prisma.$transaction([
-            prisma.keyword.deleteMany({ where: { lessonId: lesson.id } }),
-            prisma.question.deleteMany({ where: { lessonId: lesson.id } }),
-            prisma.keyword.createMany({
-              data: lessonSeed.keywords.map((keyword, i) => ({ ...keyword, lessonId: lesson.id, sortOrder: i })),
-            }),
-            prisma.question.createMany({
-              data: lessonSeed.questions.map((question, i) => ({
-                ...toQuestionData(question, i),
-                lessonId: lesson.id,
-                categoryId: category.id,
-              })),
-            }),
-          ]);
-        }
-      }
-    }
-
-    if (seed.placement) {
-      await prisma.$transaction([
-        prisma.question.deleteMany({ where: { categoryId: category.id, isPlacement: true } }),
-        prisma.question.createMany({
-          data: seed.placement.map((question, i) => ({
-            ...toQuestionData(question, i),
-            categoryId: category.id,
-            isPlacement: true,
-            level: question.level,
-          })),
-        }),
-      ]);
-    }
+  const content = loadContent(root);
+  if (content.errors.length) {
+    for (const error of content.errors) console.error(`- ${error}`);
+    throw new Error('콘텐츠 검증에 실패했어요.');
   }
-
-  const [categoryCount, trackCount, lessonCount, questionCount] = await Promise.all([
-    prisma.category.count(),
-    prisma.track.count(),
-    prisma.lesson.count(),
-    prisma.question.count(),
-  ]);
-  console.log(`시드 완료: 채널 ${categoryCount}, 트랙 ${trackCount}, 레슨 ${lessonCount}, 문제 ${questionCount}`);
+  const summary = await importContent(prisma, content, { preview: process.env.CONTENT_PREVIEW !== 'false' });
+  console.log(`시드 완료: 레슨 ${summary.lessons} (공개 ${summary.published}), 보관 레슨 ${summary.archivedLessons}, 보관 문제 ${summary.archivedQuestions}`);
 }
 
 main()
   .catch((error) => {
-    console.error(error);
+    console.error(error instanceof Error ? error.message : error);
     process.exitCode = 1;
   })
   .finally(() => prisma.$disconnect());

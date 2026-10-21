@@ -25,7 +25,7 @@ export default async function setup(project: TestProject) {
   await admin.end();
 
   url.pathname = `/${testDb}`;
-  const env = { ...process.env, NODE_ENV: 'test', DATABASE_URL: url.toString() };
+  const env = { ...process.env, NODE_ENV: 'test', DATABASE_URL: url.toString(), CONTENT_DIR: 'test/fixtures/content', CONTENT_PREVIEW: 'false' };
   execSync('npx --no-install prisma migrate deploy', { env, stdio: 'inherit' });
   execSync('npx --no-install prisma db seed', { env, stdio: 'inherit' });
 

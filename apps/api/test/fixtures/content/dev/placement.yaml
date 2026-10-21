@@ -1,0 +1,65 @@
+status: PUBLISHED
+source: llm
+review:
+  reviewedBy: 테스트 픽스처
+  reviewedAt: 2026-10-21
+questions:
+  - key: p1
+    level: BEGINNER
+    type: OX
+    prompt: HTML은 웹 페이지의 구조를 표현하는 언어다.
+    payload: {}
+    answer:
+      value: true
+    explanation: HTML은 제목, 문단, 링크 같은 웹 페이지의 구조를 표현해요.
+  - key: p2
+    level: ELEMENTARY
+    type: MULTIPLE_CHOICE
+    prompt: Git에서 로컬 커밋을 원격 저장소에 올리는 명령은?
+    payload:
+      choices:
+        - id: a
+          text: git pull
+        - id: b
+          text: git push
+        - id: c
+          text: git clone
+        - id: d
+          text: git stash
+    answer:
+      choiceId: b
+    explanation: git push는 로컬 커밋을 원격 저장소로 보내요.
+  - key: p3
+    level: INTERMEDIATE
+    type: MULTIPLE_CHOICE
+    prompt: REST API에서 리소스의 일부 필드만 수정할 때 주로 쓰는 메서드는?
+    payload:
+      choices:
+        - id: a
+          text: GET
+        - id: b
+          text: PUT
+        - id: c
+          text: PATCH
+        - id: d
+          text: HEAD
+    answer:
+      choiceId: c
+    explanation: PATCH는 부분 수정, PUT은 리소스 전체 교체에 주로 써요.
+  - key: p4
+    level: ADVANCED
+    type: MULTIPLE_CHOICE
+    prompt: 트랜잭션의 ACID 속성 중 I가 뜻하는 것은?
+    payload:
+      choices:
+        - id: a
+          text: Integrity (무결성)
+        - id: b
+          text: Isolation (격리성)
+        - id: c
+          text: Index (색인)
+        - id: d
+          text: Idempotency (멱등성)
+    answer:
+      choiceId: b
+    explanation: ACID는 Atomicity, Consistency, Isolation, Durability예요.

@@ -1,0 +1,70 @@
+slug: client-server
+title: 클라이언트와 서버
+status: PUBLISHED
+source: llm
+review:
+  reviewedBy: 테스트 픽스처
+  reviewedAt: 2026-10-21
+explanation: |-
+  웹은 **클라이언트**와 **서버**가 대화하는 구조예요.
+
+  - 클라이언트: 필요한 것을 요청하는 쪽 (예: 웹 브라우저, 모바일 앱)
+  - 서버: 요청을 받아 처리하고 결과를 돌려주는 쪽
+
+  브라우저에서 페이지를 열면 브라우저(클라이언트)가 서버에 **요청**을 보내고, 서버는 HTML 같은 결과를 **응답**으로 돌려줘요.
+keywords:
+  - term: 클라이언트
+    definition: 서버에 요청을 보내는 쪽. 웹 브라우저, 모바일 앱 등
+  - term: 서버
+    definition: 요청을 받아 처리하고 응답을 돌려주는 컴퓨터나 프로그램
+  - term: 요청 (Request)
+    definition: 클라이언트가 서버에 무언가를 해 달라고 보내는 메시지
+  - term: 응답 (Response)
+    definition: 서버가 요청을 처리한 뒤 클라이언트에 돌려주는 메시지
+questions:
+  - key: q1
+    type: OX
+    prompt: 서버는 요청을 보내는 쪽이고, 클라이언트는 응답을 보내는 쪽이다.
+    payload: {}
+    answer:
+      value: false
+    explanation: 반대예요. 클라이언트가 요청을 보내고 서버가 응답을 돌려줘요.
+  - key: q2
+    type: MULTIPLE_CHOICE
+    prompt: 웹 브라우저는 어디에 해당할까요?
+    payload:
+      choices:
+        - id: a
+          text: 클라이언트
+        - id: b
+          text: 서버
+        - id: c
+          text: 데이터베이스
+        - id: d
+          text: 라우터
+    answer:
+      choiceId: a
+    explanation: 브라우저는 서버에 페이지를 요청하는 클라이언트예요.
+  - key: q3
+    type: FILL_BLANK_CHOICE
+    prompt: 빈칸에 알맞은 말을 골라 주세요.
+    payload:
+      template: 클라이언트가 {{b1}}을 보내면 서버가 {{b2}}을 돌려준다.
+      blanks:
+        - id: b1
+          choices:
+            - id: req
+              text: 요청
+            - id: res
+              text: 응답
+        - id: b2
+          choices:
+            - id: req
+              text: 요청
+            - id: res
+              text: 응답
+    answer:
+      blanks:
+        b1: req
+        b2: res
+    explanation: 요청은 클라이언트 → 서버, 응답은 서버 → 클라이언트 방향이에요.

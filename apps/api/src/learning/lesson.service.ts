@@ -24,7 +24,7 @@ export class LessonService {
       include: {
         unit: { select: { title: true, track: { select: { level: true, category: { select: { id: true, name: true } } } } } },
         keywords: { orderBy: { sortOrder: 'asc' }, select: { term: true, definition: true } },
-        questions: { orderBy: { sortOrder: 'asc' } },
+        questions: { where: { archivedAt: null }, orderBy: { sortOrder: 'asc' } },
       },
     });
     if (!lesson) throw new NotFoundException('레슨을 찾을 수 없어요.');
@@ -45,7 +45,7 @@ export class LessonService {
     const { now, today } = await this.userContext.today(userId);
     const lesson = await this.prisma.lesson.findFirst({
       where: { id: lessonId, status: 'PUBLISHED' },
-      include: { questions: { orderBy: { sortOrder: 'asc' } }, unit: { select: { track: true } } },
+      include: { questions: { where: { archivedAt: null }, orderBy: { sortOrder: 'asc' } }, unit: { select: { track: true } } },
     });
     if (!lesson) throw new NotFoundException('레슨을 찾을 수 없어요.');
 
