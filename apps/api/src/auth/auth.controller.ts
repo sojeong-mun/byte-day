@@ -1,0 +1,42 @@
+import { Body, Controller, HttpCode, NotFoundException, Post } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiZodBody, ZodValidationPipe } from '../common/zod';
+import { Env } from '../config/env';
+import { DevLoginDto, devLoginSchema, RefreshTokenDto, refreshTokenSchema } from './auth.dto';
+import { AuthService } from './auth.service';
+import { Public } from './public.decorator';
+
+@ApiTags('auth')
+@Public()
+@Controller('auth')
+export class AuthController {
+  constructor(
+    private readonly auth: AuthService,
+    private readonly config: ConfigService<Env, true>,
+  ) {}
+
+  @Post('dev-login')
+  @HttpCode(200)
+  @ApiOperation({ summary: '개발용 로그인 (운영 환경 차단). 이메일이 없으면 계정 생성' })
+  @ApiZodBody(devLoginSchema)
+  devLogin(@Body(new ZodValidationPipe(devLoginSchema)) dto: DevLoginDto) {
+    if (this.config.get('NODE_ENV', { infer: true }) === 'production') throw new NotFoundException();
+    return this.auth.devLogin(dto);
+  }
+
+  @Post('refresh')
+  @HttpCode(200)
+  @ApiOperation({ summary: '토큰 재발급. 사용한 리프레시 토큰은 폐기' })
+  @ApiZodBody(refreshTokenSchema)
+  refresh(@Body(new ZodValidationPipe(refreshTokenSchema)) dto: RefreshTokenDto) {
+    return this.auth.refresh(dto.refreshToken);
+  }
+
+  @Post('logout')
+  @HttpCode(204)
+  @ApiZodBody(refreshTokenSchema)
+  async logout(@Body(new ZodValidationPipe(refreshTokenSchema)) dto: RefreshTokenDto) {
+    await this.auth.logout(dto.refreshToken);
+  }
+}
