@@ -3,7 +3,7 @@ import { gradeAnswer, QuestionContent } from '@byteday/shared';
 import { z } from 'zod';
 
 export const answerSchema = z.object({ questionId: z.uuid(), answer: z.unknown() });
-export const answersSchema = z.array(answerSchema);
+export const answersSchema = z.array(answerSchema).max(50);
 
 interface GradableQuestion {
   id: string;

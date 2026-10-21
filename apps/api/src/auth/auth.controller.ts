@@ -18,10 +18,10 @@ export class AuthController {
 
   @Post('dev-login')
   @HttpCode(200)
-  @ApiOperation({ summary: '개발용 로그인 (운영 환경 차단). 이메일이 없으면 계정 생성' })
+  @ApiOperation({ summary: '개발용 로그인 (AUTH_DEV_LOGIN_ENABLED=true일 때만). 이메일이 없으면 계정 생성' })
   @ApiZodBody(devLoginSchema)
   devLogin(@Body(new ZodValidationPipe(devLoginSchema)) dto: DevLoginDto) {
-    if (this.config.get('NODE_ENV', { infer: true }) === 'production') throw new NotFoundException();
+    if (!this.config.get('AUTH_DEV_LOGIN_ENABLED', { infer: true })) throw new NotFoundException();
     return this.auth.devLogin(dto);
   }
 

@@ -2,6 +2,7 @@ import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
+import { configureApp } from '../../src/bootstrap';
 import { Clock } from '../../src/common/clock';
 import { PrismaService } from '../../src/prisma/prisma.service';
 
@@ -16,6 +17,7 @@ class FakeClock extends Clock {
 }
 
 const email = `e2e-${Date.now()}@byteday.test`;
+const AUTH_RATE_LIMIT = 30;
 
 describe('학습 코어 API', () => {
   let app: INestApplication;
@@ -35,6 +37,8 @@ describe('학습 코어 API', () => {
     process.env.DATABASE_URL = inject('databaseUrl');
     process.env.NODE_ENV = 'test';
     process.env.JWT_SECRET ??= 'e2e-only-secret-not-for-real-use-0123456789';
+    process.env.AUTH_DEV_LOGIN_ENABLED = 'true';
+    process.env.AUTH_RATE_LIMIT_PER_MINUTE = String(AUTH_RATE_LIMIT);
 
     const { AppModule } = await import('../../src/app.module');
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
@@ -42,7 +46,7 @@ describe('학습 코어 API', () => {
       .useValue(clock)
       .compile();
     app = moduleRef.createNestApplication();
-    app.setGlobalPrefix('v1');
+    configureApp(app);
     await app.init();
     prisma = app.get(PrismaService);
   });
@@ -242,6 +246,35 @@ describe('학습 코어 API', () => {
       const res = await auth(api().patch('/v1/me')).send({ reminderTime: '21:30' }).expect(200);
       expect(res.body.reminderTime).toBe('21:30');
       await auth(api().patch('/v1/me')).send({ reminderTime: '25:00' }).expect(400);
+    });
+  });
+
+  describe('보안', () => {
+    it('보안 헤더를 붙이고 서버 정보를 숨긴다', async () => {
+      const res = await api().get('/v1/health').expect(200);
+      expect(res.headers['x-powered-by']).toBeUndefined();
+      expect(res.headers['x-content-type-options']).toBe('nosniff');
+    });
+
+    it('답안 개수가 너무 많으면 거부한다', async () => {
+      const answers = Array.from({ length: 51 }, () => ({ questionId: '00000000-0000-4000-8000-000000000000', answer: {} }));
+      const lessonId = (await prisma.lesson.findFirstOrThrow()).id;
+      await auth(api().post(`/v1/lessons/${lessonId}/complete`)).send({ answers }).expect(400);
+    });
+
+    it('응답에 내부 오류 정보를 노출하지 않는다', async () => {
+      const res = await auth(api().get('/v1/lessons/not-a-uuid')).expect(400);
+      expect(JSON.stringify(res.body)).not.toMatch(/prisma|stack|at \w+ \(/i);
+    });
+
+    // 인증 요청 한도를 소진하므로 마지막에 둔다
+    it('인증 요청은 분당 한도를 넘으면 429', async () => {
+      let status = 0;
+      for (let i = 0; i <= AUTH_RATE_LIMIT && status !== 429; i++) {
+        status = (await api().post('/v1/auth/refresh').send({ refreshToken: 'invalid' })).status;
+      }
+      expect(status).toBe(429);
+      await auth(api().get('/v1/me')).expect(200);
     });
   });
 });
