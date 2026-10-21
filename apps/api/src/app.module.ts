@@ -5,6 +5,7 @@ import { CatalogModule } from './catalog/catalog.module';
 import { CommonModule } from './common/common.module';
 import { validateEnv } from './config/env';
 import { HealthController } from './health/health.controller';
+import { LearningModule } from './learning/learning.module';
 import { PrismaModule } from './prisma/prisma.module';
 
 @Module({
@@ -14,6 +15,7 @@ import { PrismaModule } from './prisma/prisma.module';
     PrismaModule,
     AuthModule,
     CatalogModule,
+    LearningModule,
   ],
   controllers: [HealthController],
 })
