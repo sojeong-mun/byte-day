@@ -1,0 +1,66 @@
+slug: html-css-js
+title: HTML·CSS·JavaScript의 역할
+status: REVIEW
+source: llm
+generatedBy: claude-opus-5-5 (Claude Code 세션 초안)
+explanation: |-
+  웹 페이지는 보통 세 가지 언어가 나눠서 만들어요. 집 짓기에 비유하면 이해가 쉬워요.
+
+  - **HTML**: 뼈대. 제목, 문단, 버튼처럼 무엇이 있는지 구조를 정해요
+  - **CSS**: 인테리어. 색, 크기, 배치처럼 어떻게 보일지 꾸며요
+  - **JavaScript**: 전기·수도. 버튼을 누르면 반응하는 것처럼 동작을 만들어요
+
+  예를 들어 "좋아요" 버튼이라면 버튼 자체는 HTML, 하트 색은 CSS, 눌렀을 때 숫자가 올라가는 건 JavaScript가 맡아요.
+keywords:
+  - term: HTML
+    definition: 웹 페이지의 구조와 내용을 표현하는 마크업 언어
+  - term: CSS
+    definition: 웹 페이지의 색·크기·배치 같은 모양을 정하는 언어
+  - term: JavaScript
+    definition: 웹 페이지에 동작과 상호작용을 더하는 프로그래밍 언어
+questions:
+  - key: q1
+    type: MATCHING
+    prompt: 언어와 역할을 연결해 주세요.
+    payload:
+      left:
+        - id: a
+          text: HTML
+        - id: b
+          text: CSS
+        - id: c
+          text: JavaScript
+      right:
+        - id: x
+          text: 구조
+        - id: y
+          text: 모양
+        - id: z
+          text: 동작
+    answer:
+      pairs:
+        a: x
+        b: y
+        c: z
+    explanation: HTML은 구조, CSS는 모양, JavaScript는 동작을 맡아요.
+  - key: q2
+    type: MULTIPLE_CHOICE
+    prompt: 버튼 글자색을 빨간색으로 바꾸려면 주로 무엇을 고칠까요?
+    payload:
+      choices:
+        - id: a
+          text: HTML
+        - id: b
+          text: CSS
+        - id: c
+          text: JavaScript
+    answer:
+      choiceId: b
+    explanation: 색처럼 보이는 모양은 CSS가 담당해요.
+  - key: q3
+    type: OX
+    prompt: JavaScript 없이 HTML과 CSS만으로도 화면을 보여 줄 수 있다.
+    payload: {}
+    answer:
+      value: true
+    explanation: 맞아요. 구조와 모양만 있으면 화면은 보여요. 다만 반응하는 동작은 JavaScript가 필요해요.

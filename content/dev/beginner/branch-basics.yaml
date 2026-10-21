@@ -1,0 +1,65 @@
+slug: branch-basics
+title: 브랜치로 따로 작업하기
+status: REVIEW
+source: llm
+generatedBy: claude-opus-5-5 (Claude Code 세션 초안)
+explanation: |-
+  **브랜치**는 작업 흐름을 나눠 주는 가지예요. 원본(보통 `main`)은 그대로 두고, 새 기능을 별도 가지에서 만들 수 있어요.
+
+  - `git switch -c login-page` : `login-page` 브랜치를 새로 만들고 그 브랜치로 옮겨 가요
+  - 이 브랜치에서 한 커밋은 `main` 에 영향을 주지 않아요
+  - 작업이 끝나면 **병합(merge)** 해서 `main` 에 합쳐요
+
+  여러 사람이 각자 브랜치에서 작업하면 서로의 미완성 코드에 방해받지 않아요. 같은 줄을 서로 다르게 고쳤다면 합칠 때 **충돌**이 나고, 어느 쪽을 남길지 사람이 정해야 해요.
+keywords:
+  - term: 브랜치 (Branch)
+    definition: 원본과 나뉘어 독립적으로 커밋을 쌓는 작업 흐름
+  - term: 병합 (Merge)
+    definition: 다른 브랜치의 변경을 현재 브랜치에 합치는 것
+  - term: 충돌 (Conflict)
+    definition: 같은 부분을 서로 다르게 고쳐 자동으로 합칠 수 없는 상태
+questions:
+  - key: q1
+    type: OX
+    prompt: 새 브랜치에서 커밋하면 main 브랜치에도 바로 반영된다.
+    payload: {}
+    answer:
+      value: false
+    explanation: 브랜치끼리는 독립적이에요. 병합해야 main에 반영돼요.
+  - key: q2
+    type: MULTIPLE_CHOICE
+    prompt: 두 사람이 같은 파일의 같은 줄을 서로 다르게 고친 뒤 병합하면?
+    payload:
+      choices:
+        - id: a
+          text: 나중에 고친 쪽이 자동으로 남는다
+        - id: b
+          text: 충돌이 나고 사람이 어느 쪽을 남길지 정한다
+        - id: c
+          text: 두 변경이 모두 사라진다
+    answer:
+      choiceId: b
+    explanation: Git은 같은 줄의 서로 다른 변경을 스스로 고르지 않아요. 충돌로 알리고 사람이 해결해요.
+  - key: q3
+    type: FILL_BLANK_CHOICE
+    prompt: 빈칸에 알맞은 말을 골라 주세요.
+    payload:
+      template: 새 기능은 {{b1}}에서 만들고, 완성되면 main에 {{b2}}한다.
+      blanks:
+        - id: b1
+          choices:
+            - id: a
+              text: 새 브랜치
+            - id: b
+              text: 원격 저장소
+        - id: b2
+          choices:
+            - id: a
+              text: 병합
+            - id: b
+              text: 삭제
+    answer:
+      blanks:
+        b1: a
+        b2: a
+    explanation: 별도 브랜치에서 작업하고 끝나면 병합해 main에 합쳐요.

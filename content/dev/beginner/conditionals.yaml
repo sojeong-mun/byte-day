@@ -1,0 +1,79 @@
+slug: conditionals
+title: 조건문으로 갈림길 만들기
+status: REVIEW
+source: llm
+generatedBy: claude-opus-5-5 (Claude Code 세션 초안)
+explanation: |-
+  프로그램은 상황에 따라 다르게 움직여야 할 때가 많아요. 이때 쓰는 게 **조건문**이에요.
+
+  ```
+  const score = 85;
+  if (score >= 90) {
+    console.log('A');
+  } else if (score >= 80) {
+    console.log('B');
+  } else {
+    console.log('C');
+  }
+  ```
+
+  - `if` 뒤 괄호 안의 **조건**이 참(`true`)이면 그 블록을 실행해요
+  - 위에서부터 차례로 검사하고, 처음으로 참인 블록 하나만 실행해요
+  - 아무 조건도 참이 아니면 `else` 블록을 실행해요
+
+  위 코드는 85가 90 이상은 아니지만 80 이상이라 `B`를 출력해요.
+keywords:
+  - term: 조건문
+    definition: 조건이 참인지 거짓인지에 따라 실행할 코드를 고르는 문법
+  - term: 불리언 (Boolean)
+    definition: 참(true) 또는 거짓(false) 두 값만 가지는 자료형
+  - term: 비교 연산자
+    definition: 두 값을 비교해 불리언을 돌려주는 연산자. 예) >=, ===, <
+questions:
+  - key: q1
+    type: CODE_OUTPUT
+    prompt: 아래 코드의 출력 결과는?
+    payload:
+      language: javascript
+      code: |-
+        const temp = 30;
+        if (temp > 25) {
+          console.log('덥다');
+        } else if (temp > 15) {
+          console.log('따뜻하다');
+        } else {
+          console.log('춥다');
+        }
+      choices:
+        - id: a
+          text: 덥다
+        - id: b
+          text: 따뜻하다
+        - id: c
+          text: 덥다, 따뜻하다
+        - id: d
+          text: 춥다
+    answer:
+      choiceId: a
+    explanation: 위에서부터 검사해 처음 참인 temp > 25 블록만 실행해요. 아래 조건은 검사하지 않아요.
+  - key: q2
+    type: OX
+    prompt: if와 else if의 조건이 둘 다 참이면 두 블록이 모두 실행된다.
+    payload: {}
+    answer:
+      value: false
+    explanation: 처음으로 참인 블록 하나만 실행하고 나머지는 건너뛰어요.
+  - key: q3
+    type: MULTIPLE_CHOICE
+    prompt: 조건식 10 >= 10 의 결과는?
+    payload:
+      choices:
+        - id: a
+          text: "true"
+        - id: b
+          text: "false"
+        - id: c
+          text: "10"
+    answer:
+      choiceId: a
+    explanation: ">=는 크거나 같으면 참이에요. 10은 10과 같으니 true예요."

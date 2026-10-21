@@ -1,0 +1,74 @@
+slug: url-anatomy
+title: URL 읽는 법
+status: REVIEW
+source: llm
+generatedBy: claude-opus-5-5 (Claude Code 세션 초안)
+explanation: |-
+  브라우저 주소창에 입력하는 **URL**은 "어디에 있는 무엇을 달라"는 주소예요.
+
+  `https://www.example.com:443/lessons/1?lang=ko` 를 나눠 보면
+
+  - `https` : **프로토콜**. 어떤 규칙으로 대화할지 (https는 암호화된 http)
+  - `www.example.com` : **도메인**. 어느 서버인지
+  - `443` : **포트**. 서버 안의 어느 창구인지 (https 기본값이라 보통 생략)
+  - `/lessons/1` : **경로**. 서버 안의 어떤 자원인지
+  - `?lang=ko` : **쿼리 문자열**. 추가로 전달하는 조건
+
+  주소창에서 포트가 안 보이는 건 기본 포트(http 80, https 443)를 쓰기 때문이에요.
+keywords:
+  - term: URL
+    definition: 인터넷에 있는 자원의 위치를 나타내는 주소
+  - term: 도메인
+    definition: 사람이 읽기 쉬운 서버 이름. 예) example.com
+  - term: 경로 (Path)
+    definition: 서버 안에서 원하는 자원이 있는 위치
+  - term: 쿼리 문자열
+    definition: URL의 ? 뒤에 붙여 추가 조건을 전달하는 부분
+questions:
+  - key: q1
+    type: MULTIPLE_CHOICE
+    prompt: "https://shop.example.com/items?id=7 에서 도메인은?"
+    payload:
+      choices:
+        - id: a
+          text: https
+        - id: b
+          text: shop.example.com
+        - id: c
+          text: /items
+        - id: d
+          text: id=7
+    answer:
+      choiceId: b
+    explanation: 도메인은 프로토콜(https://) 다음, 경로(/) 앞까지예요.
+  - key: q2
+    type: OX
+    prompt: https의 기본 포트는 443이다.
+    payload: {}
+    answer:
+      value: true
+    explanation: 맞아요. http는 80, https는 443이 기본 포트라 주소창에서 보통 생략돼요.
+  - key: q3
+    type: MATCHING
+    prompt: URL의 각 부분과 역할을 연결해 주세요.
+    payload:
+      left:
+        - id: a
+          text: https
+        - id: b
+          text: /lessons/1
+        - id: c
+          text: "?lang=ko"
+      right:
+        - id: x
+          text: 대화 규칙(프로토콜)
+        - id: y
+          text: 서버 안 자원의 위치
+        - id: z
+          text: 추가 조건
+    answer:
+      pairs:
+        a: x
+        b: y
+        c: z
+    explanation: 프로토콜은 규칙, 경로는 위치, 쿼리 문자열은 조건을 나타내요.

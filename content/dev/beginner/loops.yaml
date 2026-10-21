@@ -1,0 +1,75 @@
+slug: loops
+title: 반복문으로 같은 일 줄이기
+status: REVIEW
+source: llm
+generatedBy: claude-opus-5-5 (Claude Code 세션 초안)
+explanation: |-
+  같은 일을 여러 번 해야 할 때 코드를 복사해 붙이는 대신 **반복문**을 써요.
+
+  ```
+  for (let i = 1; i <= 3; i++) {
+    console.log(i);
+  }
+  ```
+
+  `for` 문은 세 부분으로 이뤄져요.
+
+  - `let i = 1` : 시작값. 처음 한 번만 실행
+  - `i <= 3` : 조건. 참인 동안 반복
+  - `i++` : 한 바퀴 돌 때마다 i를 1씩 늘림
+
+  그래서 위 코드는 1, 2, 3을 차례로 출력하고 i가 4가 되면 멈춰요. 조건이 영원히 참이면 끝나지 않는 **무한 루프**가 되니 조심해야 해요.
+keywords:
+  - term: 반복문
+    definition: 조건이 참인 동안 같은 코드를 여러 번 실행하는 문법
+  - term: for 문
+    definition: 시작값·조건·증감식을 정해 반복 횟수를 다루는 반복문
+  - term: 무한 루프
+    definition: 종료 조건이 만족되지 않아 끝나지 않는 반복
+questions:
+  - key: q1
+    type: CODE_OUTPUT
+    prompt: 아래 코드는 몇 번 출력할까요?
+    payload:
+      language: javascript
+      code: |-
+        for (let i = 0; i < 5; i++) {
+          console.log('안녕');
+        }
+      choices:
+        - id: a
+          text: 4번
+        - id: b
+          text: 5번
+        - id: c
+          text: 6번
+    answer:
+      choiceId: b
+    explanation: i가 0, 1, 2, 3, 4일 때 실행되고 5가 되면 조건 i < 5가 거짓이라 멈춰요.
+  - key: q2
+    type: ORDERING
+    prompt: for 문이 처음 실행될 때의 순서대로 놓아 주세요.
+    payload:
+      items:
+        - id: a
+          text: 조건 검사
+        - id: b
+          text: 시작값 설정
+        - id: c
+          text: 본문 실행
+        - id: d
+          text: 증감식 실행
+    answer:
+      order:
+        - b
+        - a
+        - c
+        - d
+    explanation: 시작값을 정하고, 조건이 참이면 본문을 실행한 뒤 증감식을 실행해요. 그다음 다시 조건 검사로 돌아가요.
+  - key: q3
+    type: OX
+    prompt: for (let i = 1; i > 0; i++) 는 무한 루프가 될 수 있다.
+    payload: {}
+    answer:
+      value: true
+    explanation: i가 계속 커지기만 해서 조건 i > 0이 거짓이 될 일이 없어요.

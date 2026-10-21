@@ -3,8 +3,20 @@ units:
     title: 웹은 어떻게 동작할까
     lessons:
       - client-server
+      - url-anatomy
+      - dns-basics
       - http-status-codes
+      - html-css-js
   - slug: programming-basics
     title: 프로그래밍 첫걸음
     lessons:
       - variables-and-types
+      - conditionals
+      - loops
+      - functions
+  - slug: git-basics
+    title: Git으로 버전 관리하기
+    lessons:
+      - what-is-git
+      - commit-basics
+      - branch-basics

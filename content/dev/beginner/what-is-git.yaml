@@ -1,0 +1,63 @@
+slug: what-is-git
+title: Git은 코드의 타임머신
+status: REVIEW
+source: llm
+generatedBy: claude-opus-5-5 (Claude Code 세션 초안)
+explanation: |-
+  **Git**은 파일이 언제, 누가, 어떻게 바뀌었는지 기록하는 **버전 관리 시스템**이에요.
+
+  - 원하는 시점의 상태를 **커밋**으로 저장해 두고, 언제든 그때로 돌아가 볼 수 있어요
+  - 여러 사람이 같은 코드를 동시에 고쳐도 변경 내용을 합칠 수 있어요
+  - 내 컴퓨터의 **로컬 저장소**에서 작업하고, GitHub 같은 **원격 저장소**에 올려 공유해요
+
+  Git은 도구 이름이고, GitHub는 Git 저장소를 인터넷에 올려 두고 협업하는 서비스예요. 둘은 같은 것이 아니에요.
+keywords:
+  - term: 버전 관리
+    definition: 파일의 변경 이력을 기록하고 이전 상태로 되돌릴 수 있게 관리하는 것
+  - term: 저장소 (Repository)
+    definition: Git이 프로젝트 파일과 변경 이력을 함께 보관하는 공간
+  - term: 원격 저장소
+    definition: 다른 사람과 공유하려고 서버에 둔 저장소. 예) GitHub에 올린 저장소
+questions:
+  - key: q1
+    type: OX
+    prompt: Git과 GitHub는 같은 것을 부르는 다른 이름이다.
+    payload: {}
+    answer:
+      value: false
+    explanation: Git은 버전 관리 도구이고, GitHub는 Git 저장소를 올려 협업하는 서비스예요.
+  - key: q2
+    type: MULTIPLE_CHOICE
+    prompt: Git을 쓰는 이유로 가장 거리가 먼 것은?
+    payload:
+      choices:
+        - id: a
+          text: 이전 버전으로 되돌리기
+        - id: b
+          text: 여러 사람의 변경 내용 합치기
+        - id: c
+          text: 코드 실행 속도 높이기
+        - id: d
+          text: 누가 언제 무엇을 바꿨는지 확인하기
+    answer:
+      choiceId: c
+    explanation: Git은 변경 이력을 관리하는 도구라 코드 실행 속도와는 관계가 없어요.
+  - key: q3
+    type: MATCHING
+    prompt: 용어와 설명을 연결해 주세요.
+    payload:
+      left:
+        - id: a
+          text: 로컬 저장소
+        - id: b
+          text: 원격 저장소
+      right:
+        - id: x
+          text: 내 컴퓨터에 있는 저장소
+        - id: y
+          text: 서버에 올려 공유하는 저장소
+    answer:
+      pairs:
+        a: x
+        b: y
+    explanation: 내 컴퓨터에서 작업하는 곳이 로컬, 서버에 두고 함께 쓰는 곳이 원격 저장소예요.

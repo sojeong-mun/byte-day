@@ -1,0 +1,80 @@
+slug: functions
+title: 함수로 코드 묶기
+status: REVIEW
+source: llm
+generatedBy: claude-opus-5-5 (Claude Code 세션 초안)
+explanation: |-
+  **함수**는 자주 쓰는 코드를 묶어 이름을 붙여 둔 거예요. 필요할 때 이름으로 불러서(호출해서) 써요.
+
+  ```
+  function add(a, b) {
+    return a + b;
+  }
+  const result = add(2, 3);
+  ```
+
+  - `a`, `b` 는 **매개변수**. 함수가 받을 값의 자리예요
+  - `add(2, 3)` 처럼 호출할 때 넘기는 값 2, 3을 **인자**라고 해요
+  - `return` 은 결과를 돌려주고 함수를 끝내요. 위 코드에서 result는 5가 돼요
+
+  같은 코드를 여러 곳에 복사하지 않아도 되고, 고칠 때도 함수 한 곳만 고치면 돼요.
+keywords:
+  - term: 함수
+    definition: 이름을 붙여 묶어 둔 코드 묶음. 호출해서 실행한다
+  - term: 매개변수
+    definition: 함수가 받을 값을 담는 변수
+  - term: 인자
+    definition: 함수를 호출할 때 실제로 넘기는 값
+  - term: return
+    definition: 함수의 결과를 돌려주고 실행을 끝내는 키워드
+questions:
+  - key: q1
+    type: CODE_OUTPUT
+    prompt: 아래 코드의 출력 결과는?
+    payload:
+      language: javascript
+      code: |-
+        function double(n) {
+          return n * 2;
+        }
+        console.log(double(4) + 1);
+      choices:
+        - id: a
+          text: "8"
+        - id: b
+          text: "9"
+        - id: c
+          text: "10"
+    answer:
+      choiceId: b
+    explanation: double(4)는 8을 돌려주고, 거기에 1을 더해 9예요.
+  - key: q2
+    type: FILL_BLANK_CHOICE
+    prompt: 빈칸에 알맞은 말을 골라 주세요.
+    payload:
+      template: add(2, 3)에서 2와 3은 {{b1}}이고, function add(a, b)의 a와 b는 {{b2}}다.
+      blanks:
+        - id: b1
+          choices:
+            - id: a
+              text: 인자
+            - id: b
+              text: 매개변수
+        - id: b2
+          choices:
+            - id: a
+              text: 인자
+            - id: b
+              text: 매개변수
+    answer:
+      blanks:
+        b1: a
+        b2: b
+    explanation: 호출할 때 넘기는 값이 인자, 함수 정의에서 값을 받는 자리가 매개변수예요.
+  - key: q3
+    type: OX
+    prompt: return 아래에 있는 코드는 return 이후에도 계속 실행된다.
+    payload: {}
+    answer:
+      value: false
+    explanation: return을 만나면 함수가 그 자리에서 끝나요.
