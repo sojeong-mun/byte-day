@@ -24,6 +24,7 @@ cp apps/api/.env.example apps/api/.env   # JWT_SECRET에 32자 이상 임의 문
 npm run db:up
 npm run db:migrate -w @byteday/api
 npm run build -w @byteday/shared
+npm run prisma:generate -w @byteday/api
 npm run db:seed -w @byteday/api
 npx turbo run dev --filter=@byteday/api
 ```
