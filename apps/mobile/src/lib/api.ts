@@ -30,7 +30,14 @@ export function createApi(client: ApiClient) {
   return {
     devLogin: (body: { email: string; displayName?: string; timezone?: string }) =>
       request<TokenPair>('/auth/dev-login', { method: 'POST', body, auth: false }),
+    googleLogin: (body: { idToken: string; timezone?: string }) =>
+      request<TokenPair>('/auth/google', { method: 'POST', body, auth: false }),
     me: () => request<MeView>('/me'),
+    updateMe: (body: { reminderTime?: string | null; displayName?: string; timezone?: string }) =>
+      request<MeView>('/me', { method: 'PATCH', body }),
+    registerPushToken: (body: { token: string; platform: 'ANDROID' | 'IOS' }) =>
+      request<void>('/push-tokens', { method: 'PUT', body }),
+    deletePushToken: (token: string) => request<void>('/push-tokens', { method: 'DELETE', body: { token } }),
     today: () => request<TodayView>('/today'),
     categories: () => request<CategoryView[]>('/categories'),
     enrollments: () => request<EnrollmentView[]>('/enrollments'),

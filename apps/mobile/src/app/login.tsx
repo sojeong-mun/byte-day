@@ -2,7 +2,8 @@ import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { Body, Button, Caption, Notice, Screen, Title } from '../components/ui';
-import { DEV_LOGIN_ENABLED } from '../lib/env';
+import { DEV_LOGIN_ENABLED, GOOGLE_WEB_CLIENT_ID } from '../lib/env';
+import { requestGoogleIdToken } from '../lib/google-auth';
 import { errorMessage } from '../lib/query';
 import { useApi, useSession } from '../lib/session';
 import { colors, font, MIN_TOUCH, radius, spacing } from '../theme';
@@ -16,8 +17,34 @@ export default function LoginScreen() {
         <Title>바이트데이</Title>
         <Body>하루 5분, 오늘의 1 Byte로 IT 지식을 쌓아요.</Body>
       </View>
-      {DEV_LOGIN_ENABLED ? <DevLoginForm /> : <Notice tone="info">로그인 기능을 준비하고 있어요.</Notice>}
+      {GOOGLE_WEB_CLIENT_ID && <GoogleLoginButton />}
+      {DEV_LOGIN_ENABLED && <DevLoginForm />}
+      {!GOOGLE_WEB_CLIENT_ID && !DEV_LOGIN_ENABLED && <Notice tone="info">로그인 기능을 준비하고 있어요.</Notice>}
     </Screen>
+  );
+}
+
+const deviceTimezone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+function GoogleLoginButton() {
+  const api = useApi();
+  const { signIn } = useSession();
+
+  const login = useMutation({
+    mutationFn: async () => {
+      const idToken = await requestGoogleIdToken();
+      return idToken ? api.googleLogin({ idToken, timezone: deviceTimezone() }) : null;
+    },
+    onSuccess: async (tokens) => {
+      if (tokens) await signIn(tokens);
+    },
+  });
+
+  return (
+    <View style={styles.form}>
+      {login.isError && <Notice tone="danger">{errorMessage(login.error)}</Notice>}
+      <Button label="구글로 시작하기" onPress={() => login.mutate()} loading={login.isPending} />
+    </View>
   );
 }
 
@@ -28,8 +55,7 @@ function DevLoginForm() {
   const valid = EMAIL.test(email.trim());
 
   const login = useMutation({
-    mutationFn: () =>
-      api.devLogin({ email: email.trim().toLowerCase(), timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
+    mutationFn: () => api.devLogin({ email: email.trim().toLowerCase(), timezone: deviceTimezone() }),
     onSuccess: signIn,
   });
 

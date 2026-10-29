@@ -114,6 +114,7 @@ function Menu() {
     <View style={styles.menu}>
       <Button label="디버그 노트" variant="ghost" onPress={() => router.push('/debug-note')} />
       <Button label="채널 관리" variant="ghost" onPress={() => router.push('/channels')} />
+      <Button label="학습 알림" variant="ghost" onPress={() => router.push('/reminder')} />
       <Button label="로그아웃" variant="ghost" onPress={() => void signOut()} />
     </View>
   );

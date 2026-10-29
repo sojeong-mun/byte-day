@@ -25,6 +25,7 @@ export function Button({
   variant = 'primary',
   disabled,
   loading,
+  selected,
   accessibilityHint,
 }: {
   label: string;
@@ -32,6 +33,7 @@ export function Button({
   variant?: ButtonVariant;
   disabled?: boolean;
   loading?: boolean;
+  selected?: boolean;
   accessibilityHint?: string;
 }) {
   const inactive = disabled || loading;
@@ -40,7 +42,7 @@ export function Button({
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint={accessibilityHint}
-      accessibilityState={{ disabled: inactive, busy: loading }}
+      accessibilityState={{ disabled: inactive, busy: loading, selected }}
       disabled={inactive}
       onPress={onPress}
       style={({ pressed }) => [

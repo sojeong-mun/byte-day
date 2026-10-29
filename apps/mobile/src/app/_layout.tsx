@@ -62,6 +62,7 @@ function RootNavigator() {
         <Stack.Screen name="lesson/[lessonId]" options={{ title: '오늘의 1 Byte' }} />
         <Stack.Screen name="review" options={{ title: '디버그 노트 복습' }} />
         <Stack.Screen name="debug-note" options={{ title: '디버그 노트' }} />
+        <Stack.Screen name="reminder" options={{ title: '학습 알림' }} />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="login" options={{ headerShown: false }} />

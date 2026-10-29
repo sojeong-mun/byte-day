@@ -3,6 +3,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { createApi, type Api } from './api';
 import { createApiClient } from './api-client';
+import { signOutGoogle } from './google-auth';
+import { currentPushToken } from './push';
 import { secureTokenStore } from './secure-token-store';
 
 type SessionStatus = 'loading' | 'signedIn' | 'signedOut';
@@ -49,7 +51,11 @@ export function SessionProvider({ apiUrl, children }: { apiUrl: string; children
         setStatus('signedIn');
       },
       signOut: async () => {
+        // 로그아웃한 기기로 학습 알림이 가지 않도록 토큰을 먼저 지운다. 실패해도 로그아웃은 계속한다
+        const pushToken = await currentPushToken();
+        if (pushToken) await api.deletePushToken(pushToken).catch(() => undefined);
         await client.logout();
+        await signOutGoogle();
         endSession();
       },
     }),
