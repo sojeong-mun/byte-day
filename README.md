@@ -31,7 +31,11 @@ npx turbo run dev --filter=@byteday/api
 
 - API: `http://localhost:3000/v1/health`
 - API 문서(Swagger, 운영 환경 제외): `http://localhost:3000/docs`
-- 앱: `cp apps/mobile/.env.example apps/mobile/.env.local` 후 `npm run android -w @byteday/mobile` (Expo Go, 에뮬레이터 접속 주소는 `.env.example` 주석 참고)
+- 앱: 개발 빌드(expo-dev-client)로 실행한다. 구글 로그인·푸시 알림이 네이티브 모듈이라 Expo Go에서는 동작하지 않는다
+  1. `cp apps/mobile/.env.example apps/mobile/.env.local` (에뮬레이터 접속 주소는 `.env.example` 주석 참고)
+  2. `npm run android -w @byteday/mobile`: 네이티브 빌드 후 에뮬레이터에 설치하고 Metro 실행. 첫 빌드는 오래 걸리고 이후엔 바뀐 부분만 빌드 (Android Studio·JDK 17 이상 필요)
+  3. 앱이 이미 설치돼 있고 JS만 바꿨다면 `npm run dev -w @byteday/mobile` (Metro만 실행)
+- 구글 로그인·학습 알림 외부 설정은 [docs/external-setup.md](docs/external-setup.md)
 
 ## 자주 쓰는 명령
 
@@ -60,6 +64,7 @@ npx turbo run dev --filter=@byteday/api
 
 | 메서드·경로 | 설명 |
 |---|---|
+| `POST /auth/google` | 구글 ID 토큰 검증 후 로그인. 계정이 없으면 생성, 같은 이메일 계정이 있으면 연결. `GOOGLE_CLIENT_IDS`가 비어 있으면 404 |
 | `POST /auth/dev-login` | 개발용 로그인. 이메일이 없으면 계정 생성. 운영 환경에서는 404 |
 | `POST /auth/refresh` | 토큰 재발급. 사용한 리프레시 토큰은 폐기, 폐기된 토큰을 다시 쓰면 해당 사용자 토큰 전체 폐기 |
 | `POST /auth/logout` | 리프레시 토큰 폐기 |
@@ -70,6 +75,7 @@ npx turbo run dev --filter=@byteday/api
 | `GET /lessons/:id`, `POST /lessons/:id/complete` | 레슨(정답 제외) 조회, 답안 제출 → 채점·Byte·업타임·디버그 노트 |
 | `GET /reviews/due`, `GET /reviews`, `POST /reviews/:id/answer` | 오늘 복습(최대 5개), 디버그 노트 목록(커서 페이지네이션, 기본 20·최대 50), 복습 제출 |
 | `GET·PATCH /me` | 내 정보·통계, 이름·타임존·알림 시각 수정 |
+| `PUT·DELETE /push-tokens` | 이 기기의 Expo 푸시 토큰 등록(다른 계정에 있던 토큰이면 옮김)·삭제(로그아웃 시) |
 
 ## 보안 기준
 
@@ -88,6 +94,8 @@ npx turbo run dev --filter=@byteday/api
 
 - 여러 채널(분야)을 동시에 학습할 수 있지만, 오늘의 학습은 대표 채널(`users.primary_enrollment_id`) 1개에서만 출제
 - 업타임(연속 학습)은 레슨 1개 이상 완료한 날만 인정
+- 구글 로그인은 구글이 인증한 이메일(`email_verified`)만 받는다. 같은 이메일 계정이 있으면 연결하고, 그 계정에 이미 다른 구글 계정이 연결돼 있으면 409
+- 학습 알림: `PUSH_REMINDERS_ENABLED=true`인 서버가 1분마다 확인해, 사용자 타임존 기준 알림 시각부터 30분 안에 하루 한 번(`users.last_reminded_on`) Expo 푸시로 보낸다. 그날 레슨을 끝냈으면 보내지 않음. 메모리 타이머라 서버 1대에서만 켠다
 - 채점은 서버에서만 한다. 문제 조회 응답에는 정답·해설을 넣지 않고 제출 결과에만 포함
 - 진단 레벨: 낮은 레벨부터 그 레벨 문제를 모두 맞힌 동안만 올라가되, 자가 진단보다 한 단계 위까지만 올림(문제 수가 적어 찍어서 맞힌 경우 대비). 진단 문제가 없는 채널은 자가 진단 레벨 사용
 - Byte: 레슨을 처음 완료할 때만 1 Byte. 이미 완료한 레슨을 다시 완료하면 Byte는 없지만 학습한 날로 인정해 업타임은 이어짐
