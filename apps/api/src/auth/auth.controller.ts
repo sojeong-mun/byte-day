@@ -3,8 +3,16 @@ import { ConfigService } from '@nestjs/config';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ApiZodBody, ZodValidationPipe } from '../common/zod';
 import { Env } from '../config/env';
-import { DevLoginDto, devLoginSchema, RefreshTokenDto, refreshTokenSchema } from './auth.dto';
+import {
+  DevLoginDto,
+  devLoginSchema,
+  GoogleLoginDto,
+  googleLoginSchema,
+  RefreshTokenDto,
+  refreshTokenSchema,
+} from './auth.dto';
 import { AuthService } from './auth.service';
+import { GoogleTokenVerifier } from './google-token-verifier';
 import { Public } from './public.decorator';
 
 @ApiTags('auth')
@@ -14,6 +22,7 @@ export class AuthController {
   constructor(
     private readonly auth: AuthService,
     private readonly config: ConfigService<Env, true>,
+    private readonly google: GoogleTokenVerifier,
   ) {}
 
   @Post('dev-login')
@@ -23,6 +32,15 @@ export class AuthController {
   devLogin(@Body(new ZodValidationPipe(devLoginSchema)) dto: DevLoginDto) {
     if (!this.config.get('AUTH_DEV_LOGIN_ENABLED', { infer: true })) throw new NotFoundException();
     return this.auth.devLogin(dto);
+  }
+
+  @Post('google')
+  @HttpCode(200)
+  @ApiOperation({ summary: '구글 로그인. ID 토큰 검증 후 계정이 없으면 생성, 같은 이메일 계정이 있으면 연결' })
+  @ApiZodBody(googleLoginSchema)
+  googleLogin(@Body(new ZodValidationPipe(googleLoginSchema)) dto: GoogleLoginDto) {
+    if (!this.google.enabled) throw new NotFoundException();
+    return this.auth.googleLogin(dto);
   }
 
   @Post('refresh')

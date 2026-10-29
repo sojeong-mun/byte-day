@@ -5,6 +5,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { Env } from '../config/env';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
+import { GoogleTokenVerifier } from './google-token-verifier';
 import { JwtAuthGuard } from './jwt-auth.guard';
 
 @Module({
@@ -18,6 +19,6 @@ import { JwtAuthGuard } from './jwt-auth.guard';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, { provide: APP_GUARD, useClass: JwtAuthGuard }],
+  providers: [AuthService, GoogleTokenVerifier, { provide: APP_GUARD, useClass: JwtAuthGuard }],
 })
 export class AuthModule {}

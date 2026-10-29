@@ -17,10 +17,26 @@ export const envSchema = z
     AUTH_DEV_LOGIN_ENABLED: booleanFlag,
     RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(120),
     AUTH_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(10),
+    // 구글 ID 토큰의 aud로 허용할 OAuth 클라이언트 ID. 쉼표로 구분
+    GOOGLE_CLIENT_IDS: z
+      .string()
+      .default('')
+      .transform((value) =>
+        value
+          .split(',')
+          .map((id) => id.trim())
+          .filter(Boolean),
+      ),
+    PUSH_REMINDERS_ENABLED: booleanFlag,
+    EXPO_ACCESS_TOKEN: z.string().min(1).optional(),
   })
   .refine((env) => !(env.NODE_ENV === 'production' && env.AUTH_DEV_LOGIN_ENABLED), {
     message: '운영 환경에서는 AUTH_DEV_LOGIN_ENABLED를 켤 수 없어요.',
     path: ['AUTH_DEV_LOGIN_ENABLED'],
+  })
+  .refine((env) => !(env.NODE_ENV === 'production' && env.GOOGLE_CLIENT_IDS.length === 0), {
+    message: '운영 환경에서는 GOOGLE_CLIENT_IDS가 필요해요.',
+    path: ['GOOGLE_CLIENT_IDS'],
   });
 
 export type Env = z.infer<typeof envSchema>;

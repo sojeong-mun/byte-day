@@ -18,6 +18,16 @@ describe('validateEnv', () => {
     );
   });
 
+  it('구글 클라이언트 ID는 쉼표로 나눠 읽고, 운영 환경에서는 필수다', () => {
+    expect(validateEnv(base).GOOGLE_CLIENT_IDS).toEqual([]);
+    expect(validateEnv({ ...base, GOOGLE_CLIENT_IDS: ' a.apps.googleusercontent.com, ,b ' }).GOOGLE_CLIENT_IDS).toEqual([
+      'a.apps.googleusercontent.com',
+      'b',
+    ]);
+    expect(() => validateEnv({ ...base, NODE_ENV: 'production' })).toThrow(/GOOGLE_CLIENT_IDS/);
+    expect(validateEnv({ ...base, NODE_ENV: 'production', GOOGLE_CLIENT_IDS: 'a' }).NODE_ENV).toBe('production');
+  });
+
   it('JWT_SECRET이 짧으면 시작을 막는다', () => {
     expect(() => validateEnv({ ...base, JWT_SECRET: 'short' })).toThrow(/JWT_SECRET/);
   });

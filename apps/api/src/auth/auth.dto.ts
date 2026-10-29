@@ -10,5 +10,11 @@ export const devLoginSchema = z.object({
 });
 export type DevLoginDto = z.infer<typeof devLoginSchema>;
 
+export const googleLoginSchema = z.object({
+  idToken: z.string().min(1).max(4096),
+  timezone: timezoneSchema.optional(),
+});
+export type GoogleLoginDto = z.infer<typeof googleLoginSchema>;
+
 export const refreshTokenSchema = z.object({ refreshToken: z.string().min(1) });
 export type RefreshTokenDto = z.infer<typeof refreshTokenSchema>;

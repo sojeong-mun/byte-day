@@ -7,6 +7,7 @@ import { RateLimitModule } from './common/rate-limit.module';
 import { validateEnv } from './config/env';
 import { HealthController } from './health/health.controller';
 import { LearningModule } from './learning/learning.module';
+import { NotificationModule } from './notification/notification.module';
 import { PrismaModule } from './prisma/prisma.module';
 
 @Module({
@@ -18,6 +19,7 @@ import { PrismaModule } from './prisma/prisma.module';
     AuthModule,
     CatalogModule,
     LearningModule,
+    NotificationModule,
   ],
   controllers: [HealthController],
 })

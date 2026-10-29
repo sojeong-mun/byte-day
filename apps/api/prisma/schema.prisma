@@ -60,6 +60,8 @@ model User {
   timezone            String    @default("Asia/Seoul")
   // 사용자 타임존 기준 "HH:mm"
   reminderTime        String?   @map("reminder_time") @db.VarChar(5)
+  // 같은 날 학습 알림을 두 번 보내지 않기 위한 마지막 발송일(사용자 타임존 기준)
+  lastRemindedOn      DateTime? @map("last_reminded_on") @db.Date
   // 동시에 여러 채널을 학습해도 오늘의 학습은 대표 채널 1개에서만 출제
   primaryEnrollmentId String?   @unique @map("primary_enrollment_id") @db.Uuid
   createdAt           DateTime  @default(now()) @map("created_at")
