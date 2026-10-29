@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { parseMarkdown, type Span } from '../features/lesson/markdown';
-import { colors, font, radius, spacing } from '../theme';
+import { colors, font, fonts, radius, spacing } from '../theme';
 
 function Spans({ spans }: { spans: Span[] }) {
   return spans.map((span, i) => (
@@ -47,11 +47,12 @@ export function MarkdownText({ source }: { source: string }) {
 
 const styles = StyleSheet.create({
   container: { gap: spacing.sm },
-  bold: { fontWeight: '700' },
-  inlineCode: { fontFamily: 'monospace', backgroundColor: colors.code },
+  bold: { fontFamily: fonts.bold },
+  inlineCode: { fontFamily: fonts.mono, fontSize: 15, backgroundColor: colors.code },
   codeBlock: {
-    fontFamily: 'monospace',
+    fontFamily: fonts.mono,
     fontSize: 14,
+    lineHeight: 21,
     color: colors.ink,
     backgroundColor: colors.code,
     borderRadius: radius.md,

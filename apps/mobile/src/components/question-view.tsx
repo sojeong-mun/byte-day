@@ -1,11 +1,20 @@
-import type { PublicQuestion } from '@byteday/shared';
+import type { PublicQuestion, QuestionType } from '@byteday/shared';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { parseTemplate } from '../features/quiz/answer';
-import { colors, font, MIN_TOUCH, radius, spacing } from '../theme';
+import { colors, font, fonts, radius, spacing } from '../theme';
 import { Caption } from './ui';
 
 type Answer = Record<string, unknown>;
+
+export const QUESTION_TYPE_LABELS: Record<QuestionType, string> = {
+  OX: 'OX',
+  MULTIPLE_CHOICE: '객관식',
+  FILL_BLANK_CHOICE: '빈칸 채우기',
+  MATCHING: '짝 맞추기',
+  ORDERING: '순서 맞추기',
+  CODE_OUTPUT: '코드 결과',
+};
 
 interface Props {
   question: PublicQuestion;
@@ -21,6 +30,7 @@ function Choice({
   disabled,
   mono,
   center,
+  badge,
 }: {
   label: string;
   selected: boolean;
@@ -28,6 +38,7 @@ function Choice({
   disabled?: boolean;
   mono?: boolean;
   center?: boolean;
+  badge?: string;
 }) {
   return (
     <Pressable
@@ -38,10 +49,13 @@ function Choice({
       onPress={onPress}
       style={[styles.choice, selected && styles.choiceSelected]}
     >
-      <Text style={[font.body, mono && styles.mono, center && styles.center, selected && styles.choiceTextSelected]}>{label}</Text>
+      {badge && <Text style={[styles.key, selected && styles.keySelected]}>{badge}</Text>}
+      <Text style={[styles.choiceText, mono && styles.mono, center && styles.center]}>{label}</Text>
     </Pressable>
   );
 }
+
+const choiceKey = (index: number) => String.fromCharCode(65 + index);
 
 const asRecord = (value: unknown): Answer => (typeof value === 'object' && value !== null ? (value as Answer) : {});
 
@@ -70,9 +84,10 @@ export function QuestionView({ question, answer, onChange, disabled }: Props) {
             </Text>
           )}
           <View style={styles.list} accessibilityRole="radiogroup">
-            {question.payload.choices.map((choice) => (
+            {question.payload.choices.map((choice, index) => (
               <Choice
                 key={choice.id}
+                badge={choiceKey(index)}
                 label={choice.text}
                 mono={question.type === 'CODE_OUTPUT'}
                 selected={current.choiceId === choice.id}
@@ -143,10 +158,10 @@ export function QuestionView({ question, answer, onChange, disabled }: Props) {
                 accessibilityState={{ selected: position >= 0, disabled }}
                 disabled={disabled}
                 onPress={() => toggle(item.id)}
-                style={[styles.choice, styles.orderRow, position >= 0 && styles.choiceSelected]}
+                style={[styles.choice, position >= 0 && styles.choiceSelected]}
               >
-                <Text style={[styles.badge, position < 0 && styles.badgeEmpty]}>{position >= 0 ? position + 1 : ''}</Text>
-                <Text style={[font.body, styles.flex]}>{item.text}</Text>
+                <Text style={[styles.key, position >= 0 && styles.keySelected]}>{position >= 0 ? position + 1 : ''}</Text>
+                <Text style={[styles.choiceText, styles.flex]}>{item.text}</Text>
               </Pressable>
             );
           })}
@@ -214,41 +229,44 @@ const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   flex: { flex: 1 },
   choice: {
-    minHeight: MIN_TOUCH,
-    justifyContent: 'center',
+    minHeight: 60,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
-    borderRadius: radius.md,
-    borderWidth: 1,
+    borderRadius: radius.option,
+    borderWidth: 1.5,
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
   choiceSelected: { borderColor: colors.primary, borderWidth: 2, backgroundColor: colors.primarySoft },
-  choiceTextSelected: { color: colors.primary, fontWeight: '700' },
-  mono: { fontFamily: 'monospace' },
-  center: { textAlign: 'center', fontSize: 22, fontWeight: '700' },
+  choiceText: { ...font.body, fontFamily: fonts.semibold, flexShrink: 1 },
+  key: {
+    width: 32,
+    height: 32,
+    borderRadius: radius.badge,
+    overflow: 'hidden',
+    textAlign: 'center',
+    textAlignVertical: 'center',
+    lineHeight: 32,
+    fontFamily: fonts.bold,
+    fontSize: 15,
+    color: colors.ink,
+    backgroundColor: colors.code,
+  },
+  keySelected: { color: colors.onPrimary, backgroundColor: colors.primary },
+  mono: { fontFamily: fonts.mono, fontSize: 18 },
+  center: { flex: 1, textAlign: 'center', fontFamily: fonts.bold, fontSize: 22, lineHeight: 30 },
   code: {
-    fontFamily: 'monospace',
+    fontFamily: fonts.mono,
     fontSize: 14,
+    lineHeight: 21,
     color: colors.ink,
     backgroundColor: colors.code,
     borderRadius: radius.md,
     padding: spacing.md,
   },
-  blank: { fontWeight: '700', color: colors.primary, textDecorationLine: 'underline' },
-  orderRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  badge: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    textAlign: 'center',
-    textAlignVertical: 'center',
-    lineHeight: 28,
-    color: colors.onPrimary,
-    backgroundColor: colors.primary,
-    fontWeight: '700',
-    overflow: 'hidden',
-  },
-  badgeEmpty: { backgroundColor: colors.border },
+  blank: { fontFamily: fonts.bold, color: colors.primary, textDecorationLine: 'underline' },
   divider: { height: 1, backgroundColor: colors.border, marginVertical: spacing.xs },
 });

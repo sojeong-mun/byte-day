@@ -1,4 +1,10 @@
+import { IBMPlexSansKR_400Regular } from '@expo-google-fonts/ibm-plex-sans-kr/400Regular';
+import { IBMPlexSansKR_600SemiBold } from '@expo-google-fonts/ibm-plex-sans-kr/600SemiBold';
+import { IBMPlexSansKR_700Bold } from '@expo-google-fonts/ibm-plex-sans-kr/700Bold';
+import { JetBrainsMono_700Bold } from '@expo-google-fonts/jetbrains-mono/700Bold';
+import { PixelifySans_700Bold } from '@expo-google-fonts/pixelify-sans/700Bold';
 import { QueryClientProvider } from '@tanstack/react-query';
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -7,7 +13,7 @@ import { ErrorState, Screen } from '../components/ui';
 import { loadApiUrl } from '../lib/env';
 import { createQueryClient } from '../lib/query';
 import { SessionProvider, useSession } from '../lib/session';
-import { colors } from '../theme';
+import { colors, fonts } from '../theme';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -15,6 +21,17 @@ const apiConfig = loadApiUrl();
 
 export default function RootLayout() {
   const [queryClient] = useState(createQueryClient);
+  // 굵기별로 필요한 파일만 불러온다. 패키지 루트에서 가져오면 모든 굵기가 앱에 들어간다
+  const [fontsLoaded, fontError] = useFonts({
+    IBMPlexSansKR_400Regular,
+    IBMPlexSansKR_600SemiBold,
+    IBMPlexSansKR_700Bold,
+    PixelifySans_700Bold,
+    JetBrainsMono_700Bold,
+  });
+
+  // 폰트를 못 불러와도 시스템 글꼴로 계속 쓸 수 있게 한다
+  if (!fontsLoaded && !fontError) return null;
 
   if (apiConfig.error !== null) {
     void SplashScreen.hideAsync();
@@ -51,17 +68,16 @@ function RootNavigator() {
       screenOptions={{
         headerStyle: { backgroundColor: colors.background },
         headerTintColor: colors.ink,
+        headerTitleStyle: { fontFamily: fonts.bold, fontSize: 18 },
         headerShadowVisible: false,
         contentStyle: { backgroundColor: colors.background },
       }}
     >
       <Stack.Protected guard={signedIn} redirectTo="/login">
-        <Stack.Screen name="index" options={{ title: '바이트데이' }} />
-        <Stack.Screen name="channels" options={{ title: '채널' }} />
-        <Stack.Screen name="placement/[categoryId]" options={{ title: '시스템 진단' }} />
-        <Stack.Screen name="lesson/[lessonId]" options={{ title: '오늘의 1 Byte' }} />
-        <Stack.Screen name="review" options={{ title: '디버그 노트 복습' }} />
-        <Stack.Screen name="debug-note" options={{ title: '디버그 노트' }} />
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="placement/[categoryId]" options={{ headerShown: false }} />
+        <Stack.Screen name="lesson/[lessonId]" options={{ headerShown: false }} />
+        <Stack.Screen name="review" options={{ headerShown: false }} />
         <Stack.Screen name="reminder" options={{ title: '학습 알림' }} />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>

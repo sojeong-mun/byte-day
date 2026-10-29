@@ -2,13 +2,17 @@ import { LEVEL_LABELS, LEVELS, type Level, type PlacementResult, type PublicQues
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { GradedFeedback } from '../../components/graded-feedback';
-import { QuestionView } from '../../components/question-view';
-import { Body, Button, Caption, Card, ErrorState, Heading, Loading, Notice, Screen, Title } from '../../components/ui';
+import { Mascot } from '../../components/mascot';
+import { QUESTION_TYPE_LABELS, QuestionView } from '../../components/question-view';
+import { QuizHeader } from '../../components/quiz-header';
+import { Body, Button, Caption, Card, Chip, ErrorState, Loading, Notice, Screen, Title } from '../../components/ui';
 import { isAnswerComplete } from '../../features/quiz/answer';
 import { assertId } from '../../lib/api';
 import { errorMessage, queryKeys } from '../../lib/query';
 import { useApi } from '../../lib/session';
+import { colors, font, fonts, radius, spacing } from '../../theme';
 
 const SELF_REPORT_HINTS: Record<Level, string> = {
   BEGINNER: '처음 배워요',
@@ -59,25 +63,69 @@ function Placement({ categoryId }: { categoryId: string }) {
 
   if (!level) {
     return (
-      <Screen>
-        <Title>지금 어느 정도 알고 있나요?</Title>
-        <Caption>고른 뒤 짧은 문제로 수준을 확인해요.</Caption>
-        {LEVELS.map((item) => (
-          <Button key={item} label={`${LEVEL_LABELS[item]} · ${SELF_REPORT_HINTS[item]}`} variant="secondary" onPress={() => setLevel(item)} />
-        ))}
-      </Screen>
+      <>
+        <QuizHeader current={0} total={questions.length} label="시스템 진단 진행" closeLabel="진단 닫기" />
+        <Screen edges={['bottom', 'left', 'right']}>
+          <View style={styles.intro}>
+            <Mascot mood="curious" size={64} />
+            <View style={styles.introText}>
+              <Title>지금 어느 정도 알고 있나요?</Title>
+              <Caption>고른 뒤 짧은 문제로 수준을 확인해요.</Caption>
+            </View>
+          </View>
+          <View style={styles.levels} accessibilityRole="radiogroup">
+            {LEVELS.map((item) => (
+              <Pressable
+                key={item}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: false }}
+                accessibilityLabel={`${LEVEL_LABELS[item]}, ${SELF_REPORT_HINTS[item]}`}
+                onPress={() => setLevel(item)}
+                style={({ pressed }) => [styles.level, pressed && styles.levelPressed]}
+              >
+                <Text style={styles.levelName}>{LEVEL_LABELS[item]}</Text>
+                <Text style={font.caption}>{SELF_REPORT_HINTS[item]}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </Screen>
+      </>
     );
   }
 
   const question = questions[index];
   const isLast = index >= questions.length - 1;
+  const answered = question ? isAnswerComplete(question, answers[question.id]) : true;
 
   return (
-    <Screen>
+    <>
+      <QuizHeader current={question ? index + 1 : 0} total={questions.length} label="시스템 진단 진행" closeLabel="진단 닫기" />
+      <Screen
+        edges={['bottom', 'left', 'right']}
+        footer={
+          <>
+            {submit.isError && <Notice tone="danger">{errorMessage(submit.error)}</Notice>}
+            {question && !isLast ? (
+              <Button label={answered ? '다음' : '보기를 골라 주세요'} onPress={() => setIndex(index + 1)} disabled={!answered} />
+            ) : (
+              <Button
+                label={answered ? '진단 완료' : '보기를 골라 주세요'}
+                onPress={() => submit.mutate()}
+                loading={submit.isPending}
+                disabled={!answered}
+              />
+            )}
+          </>
+        }
+      >
       {question ? (
         <>
-          <Caption>{`${index + 1} / ${questions.length}`}</Caption>
-          <Heading>{question.prompt}</Heading>
+          <View style={styles.questionHead}>
+            <Chip>{QUESTION_TYPE_LABELS[question.type] ?? '문제'}</Chip>
+            <Text style={font.question} accessibilityRole="header">
+              {question.prompt}
+            </Text>
+          </View>
           <QuestionView
             question={question}
             answer={answers[question.id]}
@@ -88,18 +136,8 @@ function Placement({ categoryId }: { categoryId: string }) {
       ) : (
         <Body>이 채널은 진단 문제 없이 고른 수준으로 시작해요.</Body>
       )}
-      {submit.isError && <Notice tone="danger">{errorMessage(submit.error)}</Notice>}
-      {question && !isLast ? (
-        <Button label="다음" onPress={() => setIndex(index + 1)} disabled={!isAnswerComplete(question, answers[question.id])} />
-      ) : (
-        <Button
-          label="진단 완료"
-          onPress={() => submit.mutate()}
-          loading={submit.isPending}
-          disabled={question ? !isAnswerComplete(question, answers[question.id]) : false}
-        />
-      )}
-    </Screen>
+      </Screen>
+    </>
   );
 }
 
@@ -113,14 +151,17 @@ function PlacementDone({
   onDone: () => void;
 }) {
   return (
-    <Screen>
-      <Title>{`${LEVEL_LABELS[result.placedLevel]} 트랙으로 시작해요`}</Title>
-      <Caption>{`진단 문제 ${result.total}개 중 ${result.score}개를 맞혔어요.`}</Caption>
+    <Screen edges={['top', 'bottom', 'left', 'right']} footer={<Button label="홈으로" onPress={onDone} />}>
+      <View style={styles.doneHero}>
+        <Mascot mood="happy" size={96} />
+        <Title>{`${LEVEL_LABELS[result.placedLevel]} 트랙으로 시작해요`}</Title>
+        <Caption>{`진단 문제 ${result.total}개 중 ${result.score}개를 맞혔어요.`}</Caption>
+      </View>
       {result.results.map((item) => {
         const question = questions.find((q) => q.id === item.questionId);
         return question ? (
           <Card key={item.questionId}>
-            <Body>{question.prompt}</Body>
+            <Text style={styles.prompt}>{question.prompt}</Text>
             <GradedFeedback
               question={question}
               correct={item.correct}
@@ -131,7 +172,28 @@ function PlacementDone({
           </Card>
         ) : null;
       })}
-      <Button label="홈으로" onPress={onDone} />
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  intro: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
+  introText: { flex: 1, gap: spacing.xs },
+  levels: { gap: 10 },
+  level: {
+    minHeight: 64,
+    justifyContent: 'center',
+    gap: 2,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    borderRadius: radius.option,
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  levelPressed: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
+  levelName: { fontFamily: fonts.bold, fontSize: 17, lineHeight: 24, color: colors.ink },
+  questionHead: { gap: spacing.sm },
+  doneHero: { alignItems: 'center', gap: spacing.sm, paddingTop: spacing.lg },
+  prompt: { fontFamily: fonts.semibold, fontSize: 16, lineHeight: 24, color: colors.ink },
+});
