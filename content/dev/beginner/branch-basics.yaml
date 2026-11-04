@@ -1,6 +1,6 @@
 slug: branch-basics
 title: 브랜치로 따로 작업하기
-status: REVIEW
+status: PUBLISHED
 source: llm
 generatedBy: claude-opus-5-5 (Claude Code 세션 초안)
 explanation: |-
@@ -63,3 +63,6 @@ questions:
         b1: a
         b2: a
     explanation: 별도 브랜치에서 작업하고 끝나면 병합해 main에 합쳐요.
+review:
+  reviewedBy: 문소정
+  reviewedAt: 2026-11-04

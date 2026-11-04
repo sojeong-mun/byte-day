@@ -1,6 +1,6 @@
 slug: what-is-git
 title: Git은 코드의 타임머신
-status: REVIEW
+status: PUBLISHED
 source: llm
 generatedBy: claude-opus-5-5 (Claude Code 세션 초안)
 explanation: |-
@@ -61,3 +61,6 @@ questions:
         a: x
         b: y
     explanation: 내 컴퓨터에서 작업하는 곳이 로컬, 서버에 두고 함께 쓰는 곳이 원격 저장소예요.
+review:
+  reviewedBy: 문소정
+  reviewedAt: 2026-11-04

@@ -1,6 +1,6 @@
 slug: loops
 title: 반복문으로 같은 일 줄이기
-status: REVIEW
+status: PUBLISHED
 source: llm
 generatedBy: claude-opus-5-5 (Claude Code 세션 초안)
 explanation: |-
@@ -73,3 +73,6 @@ questions:
     answer:
       value: true
     explanation: i가 계속 커지기만 해서 조건 i > 0이 거짓이 될 일이 없어요.
+review:
+  reviewedBy: 문소정
+  reviewedAt: 2026-11-04

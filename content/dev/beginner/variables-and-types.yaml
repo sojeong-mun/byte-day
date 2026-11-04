@@ -1,6 +1,6 @@
 slug: variables-and-types
 title: 변수와 자료형
-status: REVIEW
+status: PUBLISHED
 source: llm
 generatedBy: claude (초기 시드)
 explanation: |-
@@ -64,3 +64,6 @@ questions:
     answer:
       choiceId: b
     explanation: true와 false 두 값만 가지는 자료형을 불리언이라고 해요. 따옴표로 감싼 'true'는 문자열이에요.
+review:
+  reviewedBy: 문소정
+  reviewedAt: 2026-11-04

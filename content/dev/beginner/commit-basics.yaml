@@ -1,6 +1,6 @@
 slug: commit-basics
 title: add·commit·push 흐름
-status: REVIEW
+status: PUBLISHED
 source: llm
 generatedBy: claude-opus-5-5 (Claude Code 세션 초안)
 explanation: |-
@@ -59,3 +59,6 @@ questions:
     answer:
       value: false
     explanation: commit은 내 로컬 저장소에만 기록돼요. push해야 원격 저장소에 올라가요.
+review:
+  reviewedBy: 문소정
+  reviewedAt: 2026-11-04

@@ -1,6 +1,6 @@
 slug: conditionals
 title: 조건문으로 갈림길 만들기
-status: REVIEW
+status: PUBLISHED
 source: llm
 generatedBy: claude-opus-5-5 (Claude Code 세션 초안)
 explanation: |-
@@ -77,3 +77,6 @@ questions:
     answer:
       choiceId: a
     explanation: ">=는 크거나 같으면 참이에요. 10은 10과 같으니 true예요."
+review:
+  reviewedBy: 문소정
+  reviewedAt: 2026-11-04

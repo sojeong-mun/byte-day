@@ -1,6 +1,6 @@
 slug: client-server
 title: 클라이언트와 서버
-status: REVIEW
+status: PUBLISHED
 source: llm
 generatedBy: claude (초기 시드)
 explanation: |-
@@ -66,3 +66,6 @@ questions:
         b1: req
         b2: res
     explanation: 요청은 클라이언트 → 서버, 응답은 서버 → 클라이언트 방향이에요.
+review:
+  reviewedBy: 문소정
+  reviewedAt: 2026-11-04

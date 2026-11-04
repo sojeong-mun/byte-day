@@ -1,6 +1,6 @@
 slug: dns-basics
 title: DNS는 인터넷의 전화번호부
-status: REVIEW
+status: PUBLISHED
 source: llm
 generatedBy: claude-opus-5-5 (Claude Code 세션 초안)
 explanation: |-
@@ -63,3 +63,6 @@ questions:
     answer:
       choiceId: a
     explanation: 한 번 찾은 결과를 캐시에 두고 일정 시간 동안 다시 써서 조회를 건너뛰어요.
+review:
+  reviewedBy: 문소정
+  reviewedAt: 2026-11-04

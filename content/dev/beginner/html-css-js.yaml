@@ -1,6 +1,6 @@
 slug: html-css-js
 title: HTML·CSS·JavaScript의 역할
-status: REVIEW
+status: PUBLISHED
 source: llm
 generatedBy: claude-opus-5-5 (Claude Code 세션 초안)
 explanation: |-
@@ -64,3 +64,6 @@ questions:
     answer:
       value: true
     explanation: 맞아요. 구조와 모양만 있으면 화면은 보여요. 다만 버튼을 누르면 숫자가 바뀌는 것처럼 내용을 바꾸는 동작은 JavaScript가 필요해요.
+review:
+  reviewedBy: 문소정
+  reviewedAt: 2026-11-04

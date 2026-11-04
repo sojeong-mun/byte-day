@@ -1,6 +1,6 @@
 slug: url-anatomy
 title: URL 읽는 법
-status: REVIEW
+status: PUBLISHED
 source: llm
 generatedBy: claude-opus-5-5 (Claude Code 세션 초안)
 explanation: |-
@@ -72,3 +72,6 @@ questions:
         b: y
         c: z
     explanation: 프로토콜은 규칙, 경로는 위치, 쿼리 문자열은 조건을 나타내요.
+review:
+  reviewedBy: 문소정
+  reviewedAt: 2026-11-04

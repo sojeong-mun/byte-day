@@ -1,6 +1,6 @@
 slug: http-status-codes
 title: HTTP와 상태 코드
-status: REVIEW
+status: PUBLISHED
 source: llm
 generatedBy: claude (초기 시드)
 explanation: |-
@@ -84,3 +84,6 @@ questions:
         - request
         - render
     explanation: 주소 찾기(DNS) → 연결 → 요청 → 응답 처리 순서예요. 실제로는 캐시 등으로 일부 단계가 생략될 수 있어요.
+review:
+  reviewedBy: 문소정
+  reviewedAt: 2026-11-04
