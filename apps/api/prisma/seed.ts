@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { resolve } from 'node:path';
+import { describeError } from '../src/common/describe-error';
 import { importContent } from '../src/content/import-content';
 import { loadContent } from '../src/content/load-content';
 import { PrismaClient } from '../src/generated/prisma/client';
@@ -25,7 +26,7 @@ async function main() {
 
 main()
   .catch((error) => {
-    console.error(error instanceof Error ? error.message : error);
+    console.error(describeError(error));
     process.exitCode = 1;
   })
   .finally(() => prisma.$disconnect());

@@ -3,6 +3,7 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { describeError } from '../src/common/describe-error';
 import { importContent } from '../src/content/import-content';
 import { LEVEL_DIRS, loadContent } from '../src/content/load-content';
 import { publishLessonFile } from '../src/content/publish-lesson';
@@ -66,6 +67,6 @@ async function run() {
 }
 
 run().catch((error) => {
-  console.error(error instanceof Error ? error.message : error);
+  console.error(describeError(error));
   process.exitCode = 1;
 });

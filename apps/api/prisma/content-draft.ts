@@ -5,6 +5,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { parseDocument, stringify, type YAMLSeq } from 'yaml';
+import { describeError } from '../src/common/describe-error';
 import { DraftError, generateLessonDraft } from '../src/content/draft-lesson';
 import { LEVEL_DIRS, loadContent } from '../src/content/load-content';
 
@@ -84,6 +85,6 @@ main().catch((error) => {
   else if (error instanceof Anthropic.AuthenticationError) console.error('Anthropic 인증에 실패했어요. ANTHROPIC_API_KEY 또는 ant auth login을 확인해 주세요.');
   else if (error instanceof Anthropic.RateLimitError) console.error('요청 한도에 걸렸어요. 잠시 후 다시 시도해 주세요.');
   else if (error instanceof Anthropic.APIError) console.error(`Anthropic API 오류 ${error.status}: ${error.message}`);
-  else console.error(error instanceof Error ? error.message : error);
+  else console.error(describeError(error));
   process.exitCode = 1;
 });
