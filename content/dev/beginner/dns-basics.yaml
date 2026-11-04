@@ -30,7 +30,7 @@ questions:
     type: FILL_BLANK_CHOICE
     prompt: 빈칸에 알맞은 말을 골라 주세요.
     payload:
-      template: DNS는 {{b1}}을 {{b2}}로 바꿔 준다.
+      template: "DNS에 묻는 값: {{b1}} / 돌려받는 값: {{b2}}"
       blanks:
         - id: b1
           choices:

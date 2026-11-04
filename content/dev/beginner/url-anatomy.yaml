@@ -33,14 +33,14 @@ questions:
         - id: a
           text: https
         - id: b
-          text: shop.example.com
-        - id: c
           text: /items
-        - id: d
+        - id: c
           text: id=7
+        - id: d
+          text: shop.example.com
     answer:
-      choiceId: b
-    explanation: 도메인은 프로토콜(https://) 다음, 경로(/) 앞까지예요.
+      choiceId: d
+    explanation: 도메인은 프로토콜(https://) 다음부터 포트(:)나 경로(/) 앞까지예요.
   - key: q2
     type: OX
     prompt: https의 기본 포트는 443이다.
@@ -60,12 +60,12 @@ questions:
         - id: c
           text: "?lang=ko"
       right:
+        - id: z
+          text: 추가 조건
         - id: x
           text: 대화 규칙(프로토콜)
         - id: y
           text: 서버 안 자원의 위치
-        - id: z
-          text: 추가 조건
     answer:
       pairs:
         a: x

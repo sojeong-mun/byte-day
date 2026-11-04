@@ -46,11 +46,11 @@ questions:
         - id: a
           text: git push
         - id: b
-          text: git pull
-        - id: c
           text: git add
+        - id: c
+          text: git pull
     answer:
-      choiceId: b
+      choiceId: c
     explanation: pull은 원격의 변경을 가져와 합치고, push는 반대로 올려요.
   - key: q3
     type: OX

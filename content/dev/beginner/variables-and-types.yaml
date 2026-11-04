@@ -35,13 +35,13 @@ questions:
         - id: a
           text: "3"
         - id: b
-          text: "12"
-        - id: c
           text: NaN
-        - id: d
+        - id: c
           text: 에러 발생
+        - id: d
+          text: "12"
     answer:
-      choiceId: b
+      choiceId: d
     explanation: 문자열과 숫자를 +로 더하면 숫자가 문자열로 바뀌어 이어 붙여져요. 결과는 '12'예요.
   - key: q2
     type: OX
@@ -50,3 +50,17 @@ questions:
     answer:
       value: true
     explanation: const 변수에 재할당하면 TypeError가 발생해요. 단, 객체 내부 속성은 바꿀 수 있어요.
+  - key: q3
+    type: MULTIPLE_CHOICE
+    prompt: "true의 자료형은?"
+    payload:
+      choices:
+        - id: a
+          text: 숫자
+        - id: b
+          text: 불리언
+        - id: c
+          text: 문자열
+    answer:
+      choiceId: b
+    explanation: true와 false 두 값만 가지는 자료형을 불리언이라고 해요. 따옴표로 감싼 'true'는 문자열이에요.

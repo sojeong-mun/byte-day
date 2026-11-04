@@ -34,11 +34,11 @@ questions:
         - id: a
           text: 나중에 고친 쪽이 자동으로 남는다
         - id: b
-          text: 충돌이 나고 사람이 어느 쪽을 남길지 정한다
-        - id: c
           text: 두 변경이 모두 사라진다
+        - id: c
+          text: 충돌이 나고 사람이 어느 쪽을 남길지 정한다
     answer:
-      choiceId: b
+      choiceId: c
     explanation: Git은 같은 줄의 서로 다른 변경을 스스로 고르지 않아요. 충돌로 알리고 사람이 해결해요.
   - key: q3
     type: FILL_BLANK_CHOICE

@@ -31,12 +31,12 @@ questions:
         - id: c
           text: JavaScript
       right:
-        - id: x
-          text: 구조
         - id: y
           text: 모양
         - id: z
           text: 동작
+        - id: x
+          text: 구조
     answer:
       pairs:
         a: x
@@ -63,4 +63,4 @@ questions:
     payload: {}
     answer:
       value: true
-    explanation: 맞아요. 구조와 모양만 있으면 화면은 보여요. 다만 반응하는 동작은 JavaScript가 필요해요.
+    explanation: 맞아요. 구조와 모양만 있으면 화면은 보여요. 다만 버튼을 누르면 숫자가 바뀌는 것처럼 내용을 바꾸는 동작은 JavaScript가 필요해요.
